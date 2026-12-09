@@ -10,6 +10,18 @@ import SevenZipKit
 /// (`shot.png`, `shot-1.png`, …). Does nothing unless the variables are set.
 @MainActor
 enum DeveloperSnapshot {
+    private static var scriptedPasswords: [String]? = ProcessInfo.processInfo.environment["SEVENZIPMAC_TEST_PASSWORDS"]
+        .map { $0.components(separatedBy: ",") }
+
+    /// For automated tests: `SEVENZIPMAC_TEST_PASSWORDS=wrong,right` answers the password
+    /// prompts in this order (`<cancel>` = press Cancel). nil = no script, show the real prompt.
+    static func scriptedPasswordAnswer() -> String?? {
+        guard var list = scriptedPasswords, !list.isEmpty else { return nil }
+        let answer = list.removeFirst()
+        scriptedPasswords = list
+        return .some(answer == "<cancel>" ? nil : answer)
+    }
+
     static func startIfRequested() {
         let env = ProcessInfo.processInfo.environment
         if let path = env["SEVENZIPMAC_OPEN"] {

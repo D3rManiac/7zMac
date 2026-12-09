@@ -249,6 +249,7 @@ func askText(_ title: String, message: String = "", defaultValue: String, ok: St
 /// Modal password prompt used whenever 7-Zip asks for one.
 @MainActor
 func askPassword(for name: String, wrongBefore: Bool = false) -> String? {
+    if let scripted = DeveloperSnapshot.scriptedPasswordAnswer() { return scripted }
     let alert = NSAlert()
     alert.messageText = L("Enter password")
     alert.informativeText = (wrongBefore ? L("The password was wrong. Please try again.") + "\n\n" : "") + name

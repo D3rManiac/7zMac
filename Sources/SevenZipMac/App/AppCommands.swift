@@ -141,10 +141,10 @@ struct AppCommands: Commands {
         panel.allowsMultipleSelection = true
         panel.treatsFilePackagesAsDirectories = false
         guard panel.runModal() == .OK else { return }
-        if let model {
-            for (i, url) in panel.urls.enumerated() {
-                if i == 0 { Task { await model.openArchive(url, explicit: true) } } else { openWindow(id: "browser", value: url.path) }
-            }
+        if let model, let first = panel.urls.first {
+            // First archive in the current window (after unlocking), the others in new windows.
+            Task { await model.openArchive(first, explicit: true) }
+            OpenRouter.shared.open(Array(panel.urls.dropFirst()))
         } else {
             OpenRouter.shared.open(panel.urls)
         }

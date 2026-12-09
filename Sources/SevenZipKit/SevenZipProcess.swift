@@ -177,6 +177,9 @@ public final class SevenZipProcess {
         guard isRunning else { return }
         cancelled = true
         if isPaused { resume() }
+        // While 7zz waits for a password it ignores SIGINT – end of input stops it at once.
+        try? inputHandle?.close()
+        inputHandle = nil
         kill(process.processIdentifier, SIGINT)
         let pid = process.processIdentifier
         DispatchQueue.global().asyncAfter(deadline: .now() + 4) { [weak self] in

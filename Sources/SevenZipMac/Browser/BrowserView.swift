@@ -9,11 +9,13 @@ struct BrowserWindow: View {
     let initialPath: String?
     @StateObject private var model: BrowserModel
     @Environment(\.openWindow) private var openWindow
-    @ObservedObject private var router = OpenRouter.shared
+    private let router = OpenRouter.shared
 
+    /// `initialPath` is either a folder path ("New Window") or a token from `OpenRouter`
+    /// for an archive that was already opened (and unlocked) before the window was created.
     init(initialPath: String?) {
         self.initialPath = initialPath
-        _model = StateObject(wrappedValue: BrowserModel())
+        _model = StateObject(wrappedValue: BrowserModel(location: OpenRouter.shared.claim(initialPath)))
     }
 
     var body: some View {
@@ -31,16 +33,17 @@ struct BrowserWindow: View {
             model.window = window
             window.title = model.title
             window.tabbingMode = .preferred
+            // Never bring back windows of the last session – only what the user opens.
+            window.isRestorable = false
             if window.frame.width < 1000 { window.setContentSize(NSSize(width: 1100, height: max(window.frame.height, 600))) }
+            router.openWindow = { value in openWindow(id: "browser", value: value) }
+            router.windowAppeared(model, window: window, isPlainWindow: initialPath == nil)
         })
         .focusedSceneObject(model)
         .navigationTitle(model.title)
         .onAppear {
-            router.openWindow = { path in openWindow(id: "browser", value: path) }
-            if let initialPath {
+            if let initialPath, !OpenRouter.isToken(initialPath) {
                 model.navigate(toPath: initialPath)
-            } else {
-                router.registerPristine(model)
             }
         }
     }
@@ -493,17 +496,28 @@ private struct StatusBar: View {
 
 // MARK: - Window access
 
-/// Gives SwiftUI views access to their hosting NSWindow.
+/// Gives SwiftUI views access to their hosting NSWindow – as soon as the view is
+/// put into the window, i.e. before the window is shown for the first time.
 struct WindowAccessor: NSViewRepresentable {
     let onWindow: (NSWindow) -> Void
 
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        DispatchQueue.main.async {
-            if let w = view.window { onWindow(w) }
+    final class HookView: NSView {
+        var onWindow: ((NSWindow) -> Void)?
+        private var done = false
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard !done, let window else { return }
+            done = true
+            onWindow?(window)
         }
+    }
+
+    func makeNSView(context: Context) -> HookView {
+        let view = HookView()
+        view.onWindow = onWindow
         return view
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) {}
+    func updateNSView(_ nsView: HookView, context: Context) {}
 }

@@ -122,10 +122,12 @@ final class BrowserModel: ObservableObject {
     private var observers: [NSObjectProtocol] = []
     private var settingsObserver: AnyCancellable?
 
-    init(start: URL? = nil) {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        location = .fileSystem(start ?? home)
-        addressText = (start ?? home).path
+    init(location start: BrowserLocation? = nil) {
+        location = start ?? .fileSystem(FileManager.default.homeDirectoryForCurrentUser)
+        isPristine = start == nil
+        if case let .archive(session, _) = location {
+            NSDocumentController.shared.noteNewRecentDocumentURL(session.fileURL)
+        }
         observers.append(NotificationCenter.default.addObserver(forName: .archiveDidChange, object: nil, queue: .main) { [weak self] note in
             guard let url = note.object as? URL else { return }
             MainActor.assumeIsolated { self?.archiveChanged(url) }
