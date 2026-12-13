@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Extracted files get their original creation date when the archive stores one
+  (e.g. ZIP and 7z archives made with 7-Zip or WinRAR on Windows); before, macOS showed the
+  modification date as creation date
+- "Eliminate duplication of root folder" works again with the default overwrite mode "Ask"
+- Opening an archive from Finder shows only that archive's window, and only after the password
+  was entered correctly – no extra window at the home folder; cancelling leaves no window behind
+
 ## 1.0.0 – 2026-12-09
 
 First release.

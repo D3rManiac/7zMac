@@ -230,7 +230,11 @@ enum Ops {
             return (false, nil)
         }
 
-        let useStaging = options.overwrite == .ask || !stripPrefix.isEmpty
+        // 7zz extracts into a hidden folder inside the destination first. There the files get their
+        // creation dates, and are then moved into place (same volume, so this is only a rename) –
+        // asking before replacing files, stripping folders, removing a duplicate root folder.
+        // Only absolute paths (-spf) are written by 7zz directly.
+        let useStaging = options.pathMode != .absolute
         var opts = options
         var staging: URL?
         if useStaging {
@@ -239,6 +243,8 @@ enum Ops {
             staging = s
             opts.destination = s
             opts.overwrite = .overwrite
+            // -spe compares with the name of the output folder – that would be the hidden folder.
+            opts.eliminateRootDuplication = false
         }
         defer { if let staging { try? fm.removeItem(at: staging) } }
 
@@ -258,9 +264,13 @@ enum Ops {
         if result.wasCancelled { return (false, nil) }
 
         if let staging {
+            await applyCreationDates(archive, password: box.value, items: items, pathMode: opts.pathMode, in: staging)
             var source = staging
             if !stripPrefix.isEmpty && opts.pathMode == .full {
                 source = staging.appendingPathComponent(stripPrefix, isDirectory: true)
+            }
+            if options.eliminateRootDuplication && stripPrefix.isEmpty && opts.pathMode == .full {
+                source = withoutDuplicateRoot(source, destinationName: finalDest.lastPathComponent)
             }
             var state = MergeState(policy: options.overwrite)
             _ = merge(from: source, into: finalDest, state: &state)
@@ -271,6 +281,50 @@ enum Ops {
             NSWorkspace.shared.open(finalDest)
         }
         return (ok, box.value)
+    }
+
+    /// Like 7-Zip's -spe: if everything is inside one folder named like the destination folder
+    /// ("Photos.zip" → "Photos/Photos/…"), take the contents of that folder.
+    private static func withoutDuplicateRoot(_ source: URL, destinationName: String) -> URL {
+        let fm = FileManager.default
+        guard let items = try? fm.contentsOfDirectory(at: source, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+              items.count == 1, let only = items.first,
+              only.lastPathComponent.precomposedStringWithCanonicalMapping == destinationName.precomposedStringWithCanonicalMapping,
+              let v = try? only.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+              v.isDirectory == true, v.isSymbolicLink != true else { return source }
+        return only
+    }
+
+    /// 7zz restores the modification date but not the creation date on macOS (files end up with
+    /// creation = modification). Archives from Windows often store the real creation date
+    /// ("Created", e.g. NTFS times in ZIP, 7z with -mtc, RAR) – set it on the extracted files.
+    private static func applyCreationDates(_ archive: URL, password: String?, items: [String],
+                                           pathMode: ExtractPathMode, in folder: URL) async {
+        guard let exe = SevenZip.executable else { return }
+        let p = SevenZipProcess(executable: exe, arguments: ["l", "-slt", "-slmu", "-sccUTF-8", "--", archive.path])
+        p.onPasswordRequest = { password }
+        let result = await p.run()
+        guard !result.wasCancelled, result.exitCode <= 1 else { return }
+        let listing = ArchiveListingParser.parse(result.outputText)
+        let wanted = items.map { ArchiveTree.normalize($0) }
+        var dates: [String: Date] = [:]   // relative path in `folder` → creation date
+        for entry in listing.entries {
+            guard let created = entry.created else { continue }
+            let path = ArchiveTree.normalize(entry.path)
+            if !wanted.isEmpty && !wanted.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) { continue }
+            switch pathMode {
+            case .full: dates[path] = created
+            case .none: if !entry.isFolder { dates[(path as NSString).lastPathComponent] = created }
+            case .absolute: return
+            }
+        }
+        guard !dates.isEmpty else { return }
+        for (relative, date) in dates {
+            var url = folder.appendingPathComponent(relative)
+            var values = URLResourceValues()
+            values.creationDate = date
+            try? url.setResourceValues(values)
+        }
     }
 
     struct MergeState {

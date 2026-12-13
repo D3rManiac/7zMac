@@ -131,19 +131,25 @@ public enum ArchiveListingParser {
         )
     }
 
-    private static let dateFormatters: [DateFormatter] = {
+    private static func makeFormatters(_ zone: TimeZone) -> [DateFormatter] {
         ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm"].map { fmt in
             let df = DateFormatter()
             df.locale = Locale(identifier: "en_US_POSIX")
-            df.timeZone = .current
+            df.timeZone = zone
             df.dateFormat = fmt
             return df
         }
-    }()
+    }
 
-    /// Parses `2026-12-09 11:29:43.6281012` (fraction optional) as local time.
+    private static let localFormatters = makeFormatters(.current)
+    private static let utcFormatters = makeFormatters(TimeZone(identifier: "UTC")!)
+
+    /// Parses `2026-12-09 11:29:43.6281012` (fraction optional) as local time, or
+    /// `2026-12-09 10:29:43.6281012Z` (output of `-slmu`) as UTC.
     public static func parseDate(_ s: String) -> Date? {
-        let trimmed = s.trimmingCharacters(in: .whitespaces)
+        var trimmed = s.trimmingCharacters(in: .whitespaces)
+        let isUTC = trimmed.hasSuffix("Z")
+        if isUTC { trimmed.removeLast() }
         guard !trimmed.isEmpty else { return nil }
         var base = trimmed
         var fraction = 0.0
@@ -151,7 +157,7 @@ public enum ArchiveListingParser {
             base = String(trimmed[..<dot])
             fraction = Double("0" + trimmed[dot...]) ?? 0
         }
-        for df in dateFormatters {
+        for df in isUTC ? utcFormatters : localFormatters {
             if let d = df.date(from: base) { return d.addingTimeInterval(fraction) }
         }
         return nil

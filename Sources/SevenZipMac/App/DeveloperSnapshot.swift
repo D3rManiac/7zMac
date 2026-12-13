@@ -40,6 +40,19 @@ enum DeveloperSnapshot {
                 }
             }
         }
+        if let archive = env["SEVENZIPMAC_EXTRACT"], let dest = env["SEVENZIPMAC_EXTRACT_TO"] {
+            // Extract like the Extract dialog does, then quit: SEVENZIPMAC_EXTRACT_SPE=1 removes a
+            // duplicate root folder, SEVENZIPMAC_EXTRACT_FLAT=1 extracts without paths.
+            Task {
+                var x = ExtractionOptions(destination: URL(fileURLWithPath: dest))
+                x.eliminateRootDuplication = env["SEVENZIPMAC_EXTRACT_SPE"] == "1"
+                if env["SEVENZIPMAC_EXTRACT_FLAT"] == "1" { x.pathMode = .none }
+                let items = env["SEVENZIPMAC_EXTRACT_ITEMS"].map { $0.components(separatedBy: ",") } ?? []
+                _ = await Ops.extract(URL(fileURLWithPath: archive), options: x, items: items,
+                                      stripPrefix: env["SEVENZIPMAC_EXTRACT_STRIP"] ?? "", parent: nil, quiet: true)
+                NSApp.terminate(nil)
+            }
+        }
         if let dir = env["SEVENZIPMAC_SELFTEST"] {
             Task { await selfTest(URL(fileURLWithPath: dir)) }
         }

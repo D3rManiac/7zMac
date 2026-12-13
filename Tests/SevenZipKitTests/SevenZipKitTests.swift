@@ -88,6 +88,13 @@ final class ListingParserTests: XCTestCase {
         let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d!)
         XCTAssertEqual(c.year, 2026); XCTAssertEqual(c.hour, 11); XCTAssertEqual(c.second, 43)
     }
+
+    func testUTCDateParsing() {
+        // Output of `-slmu`: UTC with trailing "Z" (used for creation dates on extract).
+        let d = ArchiveListingParser.parseDate("2019-03-01 08:00:00.2500000Z")
+        XCTAssertEqual(d?.timeIntervalSince1970 ?? 0, 1_551_427_200.25, accuracy: 0.001)
+        XCTAssertNil(ArchiveListingParser.parseDate("Z"))
+    }
 }
 
 final class TerminalAndProgressTests: XCTestCase {
