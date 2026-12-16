@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.6 – 2026-12-16
+
+- Fixed: after a click on a file or folder inside an archive, the next click elsewhere in the
+  window was lost – most visibly, the sidebar did not react (since 1.0.4). A plain click started
+  an invisible drag that never ended; dragging out of an archive now only starts when the mouse
+  really moves, and the click after a finished drag is no longer lost either
+- Sidebar rows always react to a click; clicking the open archive goes back to its top level
+
 ## 1.0.5 – 2026-12-16
 
 - New main window: sidebar (favorites, recent archives, volumes, drop zone to create an archive),

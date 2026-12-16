@@ -16,42 +16,49 @@ struct SidebarView: View {
         var isCustomFavorite = false
     }
 
+    /// Not a `List`: its table view tracks the mouse itself and swallowed the mouse-up, so
+    /// clicks on rows got lost. Plain buttons in a scroll view always receive the click – also
+    /// on the row that is already highlighted (the open archive, while browsing its folders).
     var body: some View {
-        List(selection: selection) {
-            Section(L("Favorites")) {
-                ForEach(favorites) { row($0) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 1) {
+                section(L("Favorites"), favorites)
+                if !recents.isEmpty { section(L("Recent Archives"), recents) }
+                section(L("Locations"), locations)
             }
-            if !recents.isEmpty {
-                Section(L("Recent Archives")) {
-                    ForEach(recents) { row($0) }
-                }
-            }
-            Section(L("Locations")) {
-                ForEach(locations) { row($0) }
-            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 8)
         }
-        .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom) { dropZone }
     }
 
+    @ViewBuilder
+    private func section(_ title: String, _ entries: [Entry]) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .padding(.horizontal, 8)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+        ForEach(entries) { row($0) }
+    }
+
     private func row(_ entry: Entry) -> some View {
-        Label {
-            Text(entry.name).lineLimit(1).truncationMode(.middle)
-        } icon: {
-            Image(systemName: entry.symbol)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        // The row of the open archive stays highlighted while browsing its folders: a click
-        // on it does not change the selection, so go back to the top of the archive here.
-        .simultaneousGesture(TapGesture().onEnded {
-            if let root = model.rootSession, root.fileURL.path == entry.path,
-               model.currentSession !== root || !model.currentArchiveFolder.isEmpty {
-                model.navigate(to: .archive(root, folder: ""))
+        Button { activate(entry) } label: {
+            HStack(spacing: 7) {
+                Image(systemName: entry.symbol)
+                    .frame(width: 20)
+                    .foregroundStyle(.secondary)
+                Text(entry.name).lineLimit(1).truncationMode(.middle)
             }
-        })
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 6).fill(entry.path == currentPath ? Color.primary.opacity(0.12) : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         .help(entry.path)
-        .tag(entry.path)
         .contextMenu {
             Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.path)]) }
             if entry.isCustomFavorite {
@@ -98,15 +105,20 @@ struct SidebarView: View {
         }
     }
 
-    /// The highlighted row follows the window's location; clicking a row navigates there.
-    private var selection: Binding<String?> {
-        Binding(
-            get: { model.rootSession?.fileURL.path ?? model.currentFolderURL?.standardizedFileURL.path },
-            set: { path in
-                guard let path, path != model.rootSession?.fileURL.path,
-                      path != model.currentFolderURL?.standardizedFileURL.path else { return }
-                model.navigate(toPath: path)
-            })
+    /// The highlighted row: the archive opened from disk, or the current folder.
+    private var currentPath: String? {
+        model.rootSession?.fileURL.path ?? model.currentFolderURL?.standardizedFileURL.path
+    }
+
+    private func activate(_ entry: Entry) {
+        if let root = model.rootSession, root.fileURL.path == entry.path {
+            // Already open: back to the top of the archive.
+            if model.currentSession !== root || !model.currentArchiveFolder.isEmpty {
+                model.navigate(to: .archive(root, folder: ""))
+            }
+        } else if entry.path != model.currentFolderURL?.standardizedFileURL.path {
+            model.navigate(toPath: entry.path)
+        }
     }
 
     // MARK: Drop zone
