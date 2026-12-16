@@ -55,6 +55,8 @@
 "Can not open file \"%@\" as archive" = "Die Datei „%@“ kann nicht als Archiv geöffnet werden";
 "Can not open the file as archive" = "Die Datei kann nicht als Archiv geöffnet werden";
 "Cancel" = "Abbrechen";
+"Check for Updates…" = "Nach Updates suchen…";
+"Check for updates automatically" = "Automatisch nach Updates suchen";
 "Checksum calculation" = "Prüfsummenberechnung";
 "Choose" = "Auswählen";
 "Choose…" = "Auswählen …";
@@ -251,6 +253,7 @@
 "Update" = "Aktualisieren";
 "Update and add files" = "Aktualisieren und hinzufügen";
 "Update mode:" = "Aktualisierungsmodus:";
+"Updates" = "Updates";
 "Uses:" = "Verwendet:";
 "Volumes" = "Volumes";
 "When files already exist" = "Wenn Dateien bereits existieren";

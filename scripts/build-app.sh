@@ -32,6 +32,8 @@ echo "==> Assembling $APP"
 if [[ -d "$APP" ]]; then rm -r "build/$APP_NAME.app"; fi
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/7-Zip"
 cp "$BIN_DIR/SevenZipMac" "$APP/Contents/MacOS/SevenZipMac"
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 cp "$SEVENZ" "$APP/Contents/MacOS/7zz"
 chmod 755 "$APP/Contents/MacOS/7zz"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" Resources/Info.plist > "$APP/Contents/Info.plist"
@@ -43,6 +45,7 @@ if [[ -d vendor/7zip/MANUAL ]]; then cp -R vendor/7zip/MANUAL "$APP/Contents/Res
 cp LICENSE THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/"
 
 echo "==> Signing (ad-hoc)"
+codesign --force --deep --sign - --timestamp=none "$APP/Contents/Frameworks/Sparkle.framework"
 codesign --force --sign - --timestamp=none "$APP/Contents/MacOS/7zz"
 codesign --force --sign - --timestamp=none "$APP"
 codesign --verify --strict "$APP"

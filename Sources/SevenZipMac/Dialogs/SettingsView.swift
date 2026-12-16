@@ -5,6 +5,7 @@ import SwiftUI
 /// Tools ▸ Options (⌘,).
 struct SettingsView: View {
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var updater = Updater.shared
     @State private var banner = SevenZip.banner
     @State private var foundPath = SevenZip.executable?.path ?? ""
 
@@ -15,7 +16,7 @@ struct SettingsView: View {
             sevenZip.tabItem { Label("7-Zip", systemImage: "terminal") }
             finder.tabItem { Label("Finder", systemImage: "folder") }
         }
-        .frame(width: 560, height: 340)
+        .frame(width: 560, height: 420)
     }
 
     private var general: some View {
@@ -24,6 +25,12 @@ struct SettingsView: View {
             Toggle(L("Double-click opens archives inside 7zMac"), isOn: $settings.openArchivesInside)
             Toggle(L("Ask before moving files to the Trash"), isOn: $settings.confirmDelete)
             Toggle(L("Show toolbar labels"), isOn: $settings.showToolbarLabels)
+            Section(L("Updates")) {
+                Toggle(L("Check for updates automatically"), isOn: Binding(
+                    get: { updater.automaticChecks }, set: { updater.automaticChecks = $0 }))
+                Button(L("Check for Updates…")) { updater.checkForUpdates() }
+                    .disabled(!updater.canCheck)
+            }
         }
         .formStyle(.grouped)
     }

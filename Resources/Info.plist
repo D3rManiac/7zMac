@@ -37,6 +37,15 @@
 	<string>7zMac – a GUI for 7-Zip. 7-Zip © Igor Pavlov (GNU LGPL).</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- Sparkle auto-update: signed appcast on GitHub, checked once a day -->
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/D3rManiac/7zMac/main/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>7UHXEfyenTE2FZBMowaYMT3cXfgdO1JsV+H33tcSBOA=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
 	<key>NSSupportsAutomaticTermination</key>
 	<false/>
 	<key>NSSupportsSuddenTermination</key>
