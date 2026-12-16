@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.7 – 2026-12-16
+
+- Fixed the sidebar of 1.0.6: the rows reacted to clicks about a toolbar height above where they
+  were drawn. Rows now react exactly where they are shown, over their whole height and width
+
 ## 1.0.6 – 2026-12-16
 
 - Fixed: after a click on a file or folder inside an archive, the next click elsewhere in the
