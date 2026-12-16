@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.4 – 2026-12-16
+
+- Dragging files and folders out of an archive into Finder works now (1.0.2 offered the drag, but
+  Finder did not accept it). The whole selection is dragged, and files are extracted on drop
+- "Use 7zMac for archives" no longer ends with "The file couldn't be opened": archive types macOS
+  does not know (deb, rpm, msi) are skipped, and a message says how many types were set
+
 ## 1.0.3 – 2026-12-16
 
 - 7zMac now looks for updates at every start (before: once a day, and never on the first start).
