@@ -98,17 +98,33 @@ struct BrowserItem: Identifiable, Hashable {
     var sortModified: Date { modified ?? .distantPast }
     var sortCreated: Date { created ?? .distantPast }
     var sortEncrypted: String { encrypted ? "+" : "" }
+    var sortSaved: Double { savedFraction ?? -1 }
+
+    /// How much smaller the item is in the archive (0…1). nil when unknown, e.g. for files
+    /// in solid blocks whose packed size 7-Zip does not report.
+    var savedFraction: Double? {
+        guard let size, size > 0, let packedSize, packedSize > 0 else { return nil }
+        return max(0, 1 - Double(packedSize) / Double(size))
+    }
 }
 
 @MainActor
 final class BrowserModel: ObservableObject {
-    @Published private(set) var location: BrowserLocation
+    @Published private(set) var location: BrowserLocation {
+        didSet { if location != oldValue { filterText = "" } }
+    }
     @Published private(set) var items: [BrowserItem] = []
     @Published var selection: Set<BrowserItem.ID> = []
     @Published var sortOrder: [KeyPathComparator<BrowserItem>] = [KeyPathComparator(\.sortName, comparator: .localizedStandard)] {
         didSet { applySort() }
     }
     @Published var addressText = ""
+    /// The path bar shows breadcrumbs; true while the user types a path instead.
+    @Published var isEditingPath = false
+    /// Search field in the toolbar: filters the current folder by name.
+    @Published var filterText = "" {
+        didSet { if filterText != oldValue { selection = selection.filter { id in visibleItems.contains { $0.id == id } } } }
+    }
     @Published private(set) var isBusy = false
     @Published private(set) var errorMessage: String?
 
@@ -178,9 +194,98 @@ final class BrowserModel: ObservableObject {
         }
     }
 
-    var title: String { displayPath }
+    /// Window/tab title: the name of the current folder or archive (the full path is in the path bar).
+    var title: String {
+        switch location {
+        case let .fileSystem(u): return u.path == "/" ? (volumeName(of: u) ?? "/") : FileManager.default.displayName(atPath: u.path)
+        case let .archive(s, f): return f.isEmpty ? s.displayName : (f as NSString).lastPathComponent
+        }
+    }
+
+    /// Second line under the title, e.g. "7z · 704 KB → 583 KB · 17 % smaller".
+    var subtitle: String {
+        guard let session = currentSession else { return LF("%d object(s)", items.count) }
+        var parts: [String] = []
+        if let type = session.listing.type { parts.append(type) }
+        let unpacked = session.tree.node(at: "")?.size ?? 0
+        if let physical = session.listing.physicalSize, unpacked > 0 {
+            parts.append(LF("%@ → %@", Fmt.size(unpacked), Fmt.size(physical)))
+            if physical < unpacked {
+                parts.append(LF("%@ smaller", Fmt.percent(1 - Double(physical) / Double(unpacked))))
+            }
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// The archive opened from disk (for nested archives: the outermost one).
+    var rootSession: ArchiveSession? {
+        var s = currentSession
+        while let parent = s?.parent { s = parent.session }
+        return s
+    }
 
     var selectedItems: [BrowserItem] { items.filter { selection.contains($0.id) } }
+
+    /// The rows shown in the list (all items, or those matching the search field).
+    var visibleItems: [BrowserItem] {
+        let q = filterText.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return items }
+        return items.filter { $0.name.localizedCaseInsensitiveContains(q) }
+    }
+
+    // MARK: - Breadcrumbs
+
+    struct Crumb: Identifiable {
+        let id: Int
+        let name: String
+        let location: BrowserLocation
+        let isArchive: Bool
+    }
+
+    /// The path bar: home or volume, folders, the archive, folders inside the archive.
+    var crumbs: [Crumb] {
+        var out: [(String, BrowserLocation, Bool)] = []
+        func addFileSystem(_ url: URL) {
+            let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL
+            var chain: [URL] = []
+            var u = url.standardizedFileURL
+            while true {
+                chain.insert(u, at: 0)
+                if u.path == home.path || u.path == "/" { break }
+                if u.pathComponents.count == 3 && u.path.hasPrefix("/Volumes/") { break }
+                u = u.deletingLastPathComponent()
+            }
+            for c in chain {
+                let name = c.path == "/" ? (volumeName(of: c) ?? "/") : FileManager.default.displayName(atPath: c.path)
+                out.append((name, .fileSystem(c), false))
+            }
+        }
+        func addSession(_ s: ArchiveSession) {
+            if let (parent, folder) = s.parent {
+                addSession(parent)
+                addFolders(folder, in: parent)
+            } else {
+                addFileSystem(s.fileURL.deletingLastPathComponent())
+            }
+            out.append((s.displayName, .archive(s, folder: ""), true))
+        }
+        func addFolders(_ folder: String, in s: ArchiveSession) {
+            var acc: [String] = []
+            for part in ArchiveTree.components(of: folder) {
+                acc.append(part)
+                out.append((part, .archive(s, folder: acc.joined(separator: "/")), false))
+            }
+        }
+        switch location {
+        case let .fileSystem(u): addFileSystem(u)
+        case let .archive(s, f): addSession(s); addFolders(f, in: s)
+        }
+        return out.enumerated().map { Crumb(id: $0.offset, name: $0.element.0, location: $0.element.1, isArchive: $0.element.2) }
+    }
+
+    private func volumeName(of url: URL) -> String? {
+        try? url.resourceValues(forKeys: [.volumeLocalizedNameKey]).volumeLocalizedName
+    }
 
     // MARK: - Navigation
 
@@ -268,6 +373,7 @@ final class BrowserModel: ObservableObject {
     func refresh(select: String? = nil) {
         errorMessage = nil
         addressText = displayPath
+        isEditingPath = false
         window?.title = title
         window?.representedURL = currentFolderURL ?? currentSession?.fileURL
         let previous = selection

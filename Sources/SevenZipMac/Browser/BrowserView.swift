@@ -3,12 +3,14 @@ import SevenZipKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// One file manager window: toolbar, address bar, file list and status bar –
-/// the layout of the 7-Zip File Manager on Windows.
+/// One file manager window: sidebar, toolbar in the title bar, breadcrumb path bar,
+/// file list, inspector and status bar.
 struct BrowserWindow: View {
     let initialPath: String?
     @StateObject private var model: BrowserModel
     @Environment(\.openWindow) private var openWindow
+    @AppStorage("showSidebar") private var showSidebar = true
+    @AppStorage("showInspector") private var showInspector = true
     private let router = OpenRouter.shared
 
     /// `initialPath` is either a folder path ("New Window") or a token from `OpenRouter`
@@ -19,176 +21,221 @@ struct BrowserWindow: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ToolbarStrip(model: model)
-            Divider()
-            AddressBar(model: model)
-            Divider()
-            FileList(model: model)
-            Divider()
-            StatusBar(model: model)
+        NavigationSplitView(columnVisibility: sidebarVisibility) {
+            SidebarView(model: model)
+                .navigationSplitViewColumnWidth(min: 170, ideal: 210, max: 300)
+        } detail: {
+            VStack(spacing: 0) {
+                PathBar(model: model)
+                Divider()
+                FileList(model: model)
+                Divider()
+                StatusBar(model: model)
+            }
+            .toolbar { BrowserToolbar(model: model, showInspector: $showInspector) }
+            .inspector(isPresented: $showInspector) {
+                InspectorView(model: model)
+                    .inspectorColumnWidth(min: 230, ideal: 270, max: 380)
+            }
         }
-        .frame(minWidth: 720, minHeight: 420)
+        .searchable(text: $model.filterText, placement: .toolbar, prompt: L("Search"))
+        .frame(minWidth: 760, minHeight: 440)
         .background(WindowAccessor { window in
             model.window = window
             window.title = model.title
             window.tabbingMode = .preferred
             // Never bring back windows of the last session – only what the user opens.
             window.isRestorable = false
-            if window.frame.width < 1000 { window.setContentSize(NSSize(width: 1100, height: max(window.frame.height, 600))) }
+            if window.frame.width < 1240 { window.setContentSize(NSSize(width: 1320, height: max(window.frame.height, 760))) }
             router.openWindow = { value in openWindow(id: "browser", value: value) }
             router.windowAppeared(model, window: window, isPlainWindow: initialPath == nil)
         })
         .focusedSceneObject(model)
         .navigationTitle(model.title)
+        .navigationSubtitle(model.subtitle)
         .onAppear {
             if let initialPath, !OpenRouter.isToken(initialPath) {
                 model.navigate(toPath: initialPath)
             }
         }
     }
+
+    private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
+        Binding(get: { showSidebar ? .all : .detailOnly },
+                set: { showSidebar = $0 != .detailOnly })
+    }
 }
 
 // MARK: - Toolbar
 
-private struct ToolbarStrip: View {
+private struct BrowserToolbar: ToolbarContent {
     @ObservedObject var model: BrowserModel
+    @Binding var showInspector: Bool
     @ObservedObject private var settings = AppSettings.shared
 
-    var body: some View {
-        HStack(spacing: 2) {
-            ToolButton(title: L("Add"), symbol: "plus", color: .green, help: L("Add files to an archive")) {
-                model.addAction()
-            }
-            .disabled(model.isReadOnly)
-            ToolButton(title: L("Extract"), symbol: "minus", color: .blue, help: L("Extract files from archives")) {
-                model.extractAction()
-            }
-            ToolButton(title: L("Test"), symbol: "checkmark", color: .purple, help: L("Test archive integrity")) {
-                model.testAction()
-            }
-            Divider().frame(height: 36).padding(.horizontal, 6)
-            ToolButton(title: L("Copy"), symbol: "arrow.right.doc.on.clipboard", color: .teal, help: L("Copy to another folder")) {
-                model.copyAction(move: false)
-            }
-            ToolButton(title: L("Move"), symbol: "arrow.right.circle", color: .orange, help: L("Move to another folder")) {
-                model.copyAction(move: true)
-            }
-            .disabled(model.isReadOnly)
-            ToolButton(title: L("Delete"), symbol: "xmark", color: .red, help: L("Delete selected items")) {
-                model.deleteAction()
-            }
-            .disabled(model.isReadOnly)
-            ToolButton(title: L("Info"), symbol: "info.circle", color: .blue, help: L("Show properties")) {
-                model.infoAction()
-            }
-            Spacer()
-            if model.isBusy { ProgressView().controlSize(.small).padding(.trailing, 8) }
-            if model.isReadOnly {
-                Label(L("Read-only"), systemImage: "lock.fill")
-                    .font(.caption).foregroundStyle(.secondary).padding(.trailing, 8)
-            }
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Button { model.goBack() } label: { Label(L("Back"), systemImage: "chevron.left") }
+                .disabled(!model.canGoBack).help(L("Back"))
+            Button { model.goForward() } label: { Label(L("Forward"), systemImage: "chevron.right") }
+                .disabled(!model.canGoForward).help(L("Forward"))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .buttonStyle(.plain)
-    }
-}
-
-private struct ToolButton: View {
-    let title: String
-    let symbol: String
-    let color: Color
-    let help: String
-    let action: () -> Void
-    @Environment(\.isEnabled) private var isEnabled
-    @ObservedObject private var settings = AppSettings.shared
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(isEnabled ? color : .secondary)
-                    .frame(height: 24)
-                if settings.showToolbarLabels {
-                    Text(title).font(.system(size: 11))
+        ToolbarItem(placement: .primaryAction) {
+            Button { model.extractAction() } label: {
+                Label(L("Extract"), systemImage: "arrow.down.to.line")
+                    .labelStyle(ToolbarLabelStyle(showTitle: settings.showToolbarLabels))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.accentColor, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .help(L("Extract files from archives"))
+        }
+        ToolbarItem(placement: .primaryAction) {
+            ControlGroup {
+                Button { model.addAction() } label: {
+                    Label(L("Add"), systemImage: "plus")
+                        .labelStyle(ToolbarLabelStyle(showTitle: settings.showToolbarLabels))
                 }
+                .disabled(model.isReadOnly)
+                .help(L("Add files to an archive"))
+                Button { model.testAction() } label: {
+                    Label(L("Test"), systemImage: "checkmark.seal")
+                        .labelStyle(ToolbarLabelStyle(showTitle: settings.showToolbarLabels))
+                }
+                .help(L("Test archive integrity"))
             }
-            .frame(minWidth: 52)
-            .padding(.vertical, 4)
-            .padding(.horizontal, 4)
-            .background(RoundedRectangle(cornerRadius: 6).fill(hovering && isEnabled ? Color.primary.opacity(0.08) : .clear))
-            .contentShape(Rectangle())
         }
-        .onHover { hovering = $0 }
-        .help(help)
-        .opacity(isEnabled ? 1 : 0.45)
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button { model.copyAction(move: false) } label: { Label(L("Copy"), systemImage: "doc.on.doc") }
+                .help(L("Copy to another folder"))
+            Button { model.copyAction(move: true) } label: { Label(L("Move"), systemImage: "arrow.right.doc.on.clipboard") }
+                .disabled(model.isReadOnly)
+                .help(L("Move to another folder"))
+            Button { model.deleteAction() } label: { Label(L("Delete"), systemImage: "trash") }
+                .disabled(model.isReadOnly)
+                .help(L("Delete selected items"))
+            Button { model.infoAction() } label: { Label(L("Info"), systemImage: "info.circle") }
+                .help(L("Show properties"))
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button { withAnimation { showInspector.toggle() } } label: {
+                Label(L("Inspector"), systemImage: "sidebar.right")
+            }
+            .help(showInspector ? L("Hide Inspector") : L("Show Inspector"))
+        }
     }
 }
 
-// MARK: - Address bar
+/// Icon with or without its title – View ▸ Show Toolbar Labels.
+private struct ToolbarLabelStyle: LabelStyle {
+    let showTitle: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        if showTitle {
+            HStack(spacing: 5) { configuration.icon; configuration.title }
+        } else {
+            configuration.icon
+        }
+    }
+}
 
-private struct AddressBar: View {
+// MARK: - Path bar
+
+/// Breadcrumbs (home › folder › archive.7z › folder). Double-click or ⇧⌘G to type a path.
+private struct PathBar: View {
     @ObservedObject var model: BrowserModel
-    @ObservedObject private var settings = AppSettings.shared
     @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 6) {
-            Button { model.goBack() } label: { Image(systemName: "chevron.left") }
-                .disabled(!model.canGoBack).help(L("Back"))
-            Button { model.goForward() } label: { Image(systemName: "chevron.right") }
-                .disabled(!model.canGoForward).help(L("Forward"))
-            Button { model.goUp() } label: { Image(systemName: "arrow.turn.left.up") }
-                .disabled(!model.canGoUp).help(L("Up One Level"))
-
-            Image(nsImage: locationIcon).resizable().frame(width: 16, height: 16)
-            TextField(L("Path"), text: $model.addressText)
-                .textFieldStyle(.roundedBorder)
-                .focused($focused)
-                .onSubmit { model.navigate(toPath: model.addressText) }
-                .onExitCommand { model.addressText = model.displayPath; focused = false }
-
-            Menu {
-                Button(L("Home")) { model.goHome() }
-                Button(L("Desktop")) { go(.desktopDirectory) }
-                Button(L("Documents")) { go(.documentDirectory) }
-                Button(L("Downloads")) { go(.downloadsDirectory) }
-                Button(L("Applications")) { model.navigate(to: .fileSystem(URL(fileURLWithPath: "/Applications"))) }
-                Button(L("Volumes")) { model.navigate(to: .fileSystem(URL(fileURLWithPath: "/Volumes"))) }
-                Button(L("Computer (/)")) { model.navigate(to: .fileSystem(URL(fileURLWithPath: "/"))) }
-                if !settings.favorites.isEmpty {
-                    Divider()
-                    ForEach(settings.favorites, id: \.self) { path in
-                        Button(path) { model.navigate(toPath: path) }
+            if model.isEditingPath {
+                TextField(L("Path"), text: $model.addressText)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($focused)
+                    .onSubmit { model.navigate(toPath: model.addressText) }
+                    .onExitCommand { endEditing() }
+                    .onAppear { focused = true }
+                    .onChange(of: focused) { _, isFocused in if !isFocused { endEditing() } }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 2) {
+                        let crumbs = model.crumbs
+                        ForEach(crumbs) { crumb in
+                            if crumb.id > 0 {
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 9, weight: .semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                            CrumbButton(crumb: crumb, isCurrent: crumb.id == crumbs.count - 1) {
+                                model.navigate(to: crumb.location)
+                            }
+                        }
                     }
                 }
-            } label: {
-                Image(systemName: "star")
+                .defaultScrollAnchor(.trailing)
+                Spacer(minLength: 8)
+                Button { model.isEditingPath = true } label: { Image(systemName: "character.cursor.ibeam") }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.secondary)
+                    .help(L("Go to Path…"))
             }
-            .menuStyle(.borderlessButton)
-            .frame(width: 36)
-            .help(L("Favorites"))
         }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 8)
+        .frame(height: 24)
+        .padding(.horizontal, 10)
         .padding(.vertical, 6)
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) { model.isEditingPath = true }
     }
 
-    private var locationIcon: NSImage {
-        if let session = model.currentSession {
-            return FileKinds.icon(forFile: session.parent == nil ? session.fileURL : session.fileURL)
+    private func endEditing() {
+        model.addressText = model.displayPath
+        model.isEditingPath = false
+    }
+}
+
+private struct CrumbButton: View {
+    let crumb: BrowserModel.Crumb
+    let isCurrent: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: symbol)
+                    .foregroundStyle(crumb.isArchive ? Color.accentColor : .secondary)
+                Text(crumb.name)
+                    .fontWeight(isCurrent ? .semibold : .regular)
+                    .foregroundStyle(isCurrent ? .primary : .secondary)
+                    .lineLimit(1)
+                if crumb.isArchive, case let .archive(session, _) = crumb.location, let type = session.listing.type {
+                    Text(type.uppercased())
+                        .font(.system(size: 9, weight: .bold))
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 1)
+                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 3))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(RoundedRectangle(cornerRadius: 5).fill(hovering ? Color.primary.opacity(0.08) : .clear))
+            .contentShape(Rectangle())
         }
-        if let url = model.currentFolderURL { return FileKinds.icon(forFile: url) }
-        return NSWorkspace.shared.icon(for: .folder)
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
     }
 
-    private func go(_ dir: FileManager.SearchPathDirectory) {
-        if let url = FileManager.default.urls(for: dir, in: .userDomainMask).first {
-            model.navigate(to: .fileSystem(url))
+    private var symbol: String {
+        if crumb.isArchive { return "archivebox.fill" }
+        if case let .fileSystem(url) = crumb.location {
+            if url.standardizedFileURL.path == FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.path { return "house" }
+            if url.path == "/" || (url.pathComponents.count == 3 && url.path.hasPrefix("/Volumes/")) { return "internaldrive" }
         }
+        return "folder"
     }
 }
 
@@ -215,6 +262,8 @@ private struct FileList: View {
                 .padding()
             } else if model.items.isEmpty && !model.isBusy {
                 Text(L("This folder is empty.")).foregroundStyle(.tertiary)
+            } else if model.visibleItems.isEmpty {
+                Text(LF("No items match \"%@\".", model.filterText)).foregroundStyle(.tertiary)
             }
         }
         .overlay {
@@ -273,7 +322,7 @@ private struct FileList: View {
             .customizationID("attributes")
             .defaultVisibility(.hidden)
         } rows: {
-            ForEach(model.items) { item in
+            ForEach(model.visibleItems) { item in
                 TableRow(item)
                     .itemProvider { item.url.map { NSItemProvider(object: $0 as NSURL) } }
             }
@@ -300,16 +349,26 @@ private struct FileList: View {
             .disabledCustomizationBehavior(.visibility)
 
             TableColumn(L("Size"), value: \.sortSize) { item in
-                Text(Fmt.bytes(item.size)).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
+                Text(Fmt.size(item.size)).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
+                    .help(Fmt.bytes(item.size))
             }
-            .width(min: 60, ideal: 100)
+            .width(min: 60, ideal: 90)
             .customizationID("size")
 
             TableColumn(L("Packed Size"), value: \.sortPacked) { item in
-                Text(Fmt.bytes(item.packedSize)).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
+                Text(item.packedSize == 0 ? "" : Fmt.size(item.packedSize)).monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .help(Fmt.bytes(item.packedSize))
             }
-            .width(min: 60, ideal: 100)
+            .width(min: 60, ideal: 90)
             .customizationID("packed")
+
+            TableColumn(L("Compression"), value: \.sortSaved) { item in
+                CompressionCell(item: item)
+            }
+            .width(min: 90, ideal: 140)
+            .customizationID("ratio")
 
             TableColumn(L("Modified"), value: \.sortModified) { item in
                 Text(Fmt.date(item.modified)).monospacedDigit()
@@ -324,42 +383,49 @@ private struct FileList: View {
             .customizationID("created")
             .defaultVisibility(.hidden)
 
-            TableColumn(L("Attributes"), value: \.attributes) { item in
-                Text(item.attributes).font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
-            }
-            .width(min: 70, ideal: 110)
-            .customizationID("attributes")
+            // Technical details – hidden by default, shown in the inspector instead.
+            Group {
+                TableColumn(L("Attributes"), value: \BrowserItem.attributes) { item in
+                    Text(item.attributes).font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
+                }
+                .width(min: 70, ideal: 110)
+                .customizationID("attributes")
+                .defaultVisibility(.hidden)
 
-            TableColumn(L("Encrypted"), value: \.sortEncrypted) { item in
-                Text(item.encrypted ? "+" : "").frame(maxWidth: .infinity)
-            }
-            .width(min: 50, ideal: 70)
-            .customizationID("encrypted")
+                TableColumn(L("Encrypted"), value: \BrowserItem.sortEncrypted) { item in
+                    Text(item.encrypted ? "+" : "").frame(maxWidth: .infinity)
+                }
+                .width(min: 50, ideal: 70)
+                .customizationID("encrypted")
+                .defaultVisibility(.hidden)
 
-            TableColumn(L("CRC"), value: \.crc) { item in
-                Text(item.crc).font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
-            }
-            .width(min: 70, ideal: 90)
-            .customizationID("crc")
+                TableColumn(L("CRC"), value: \BrowserItem.crc) { item in
+                    Text(item.crc).font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
+                }
+                .width(min: 70, ideal: 90)
+                .customizationID("crc")
+                .defaultVisibility(.hidden)
 
-            TableColumn(L("Method"), value: \.method) { item in
-                Text(item.method).foregroundStyle(.secondary)
-            }
-            .width(min: 70, ideal: 120)
-            .customizationID("method")
+                TableColumn(L("Method"), value: \BrowserItem.method) { item in
+                    Text(item.method).foregroundStyle(.secondary)
+                }
+                .width(min: 70, ideal: 120)
+                .customizationID("method")
+                .defaultVisibility(.hidden)
 
-            TableColumn(L("Comment"), value: \.comment) { item in
-                Text(item.comment).foregroundStyle(.secondary)
+                TableColumn(L("Comment"), value: \BrowserItem.comment) { item in
+                    Text(item.comment).foregroundStyle(.secondary)
+                }
+                .width(min: 60, ideal: 120)
+                .customizationID("comment")
+                .defaultVisibility(.hidden)
             }
-            .width(min: 60, ideal: 120)
-            .customizationID("comment")
-            .defaultVisibility(.hidden)
         } rows: {
-            ForEach(model.items) { item in
+            ForEach(model.visibleItems) { item in
                 TableRow(item)
                     .itemProvider {
                         // The table wants to start a drag: do it with file promises instead.
-                        if let row = model.items.firstIndex(where: { $0.id == item.id }) { _ = archiveDrag.beginDrag(row: row) }
+                        if let row = model.visibleItems.firstIndex(where: { $0.id == item.id }) { _ = archiveDrag.beginDrag(row: row) }
                         return nil
                     }
             }
@@ -410,6 +476,26 @@ private struct NameCell: View {
     private var icon: NSImage {
         if let url = item.url { return FileKinds.icon(forFile: url) }
         return FileKinds.icon(forName: item.name, isFolder: item.isFolder)
+    }
+}
+
+/// Share of the size that compression saved, as a bar and a percentage.
+private struct CompressionCell: View {
+    let item: BrowserItem
+
+    var body: some View {
+        if let saved = item.savedFraction {
+            HStack(spacing: 8) {
+                ProgressView(value: saved)
+                    .progressViewStyle(.linear)
+                    .controlSize(.small)
+                Text(Fmt.percent(saved))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, alignment: .trailing)
+            }
+            .help(LF("%@ → %@", Fmt.size(item.size), Fmt.size(item.packedSize)))
+        }
     }
 }
 
@@ -478,28 +564,48 @@ private struct StatusBar: View {
     @ObservedObject var model: BrowserModel
 
     var body: some View {
+        let rows = model.visibleItems
         let selected = model.selectedItems
         let selectedSize = selected.reduce(UInt64(0)) { $0 + ($1.size ?? 0) }
-        let totalSize = model.items.reduce(UInt64(0)) { $0 + ($1.size ?? 0) }
-        HStack(spacing: 16) {
-            Text(LF("%d object(s) selected", selected.count))
-            Divider().frame(height: 12)
-            Text(selected.isEmpty ? "" : Fmt.size(selectedSize))
-                .frame(minWidth: 70, alignment: .leading)
-            Divider().frame(height: 12)
-            Text(LF("%d object(s)", model.items.count) + " · " + Fmt.size(totalSize))
-            Spacer()
-            if selected.count == 1, let d = selected.first?.modified {
-                Text(Fmt.date(d))
+        let totalSize = rows.reduce(UInt64(0)) { $0 + ($1.size ?? 0) }
+        HStack(spacing: 8) {
+            if selected.isEmpty {
+                Text(LF("%d object(s)", rows.count) + " · " + Fmt.size(totalSize))
+            } else {
+                Text(LF("%d of %d selected", selected.count, rows.count) + " · " + Fmt.size(selectedSize))
             }
-            if let session = model.currentSession, let type = session.listing.type {
-                Text(type).foregroundStyle(.secondary)
+            Spacer()
+            if model.isBusy { ProgressView().controlSize(.small) }
+            if let session = model.currentSession {
+                let details = [session.listing.isSolid ? L("Solid") : nil, session.listing.method].compactMap { $0 }
+                if !details.isEmpty { StatusPill(text: details.joined(separator: " · ")) }
+                if session.headersEncrypted || session.listing.hasEncryptedEntries {
+                    StatusPill(text: L("Encrypted"), symbol: "lock.fill")
+                }
+                if model.isReadOnly { StatusPill(text: L("Read-only"), symbol: "lock.slash") }
             }
         }
         .font(.callout)
         .foregroundStyle(.secondary)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
+        .lineLimit(1)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+    }
+}
+
+private struct StatusPill: View {
+    let text: String
+    var symbol: String?
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if let symbol { Image(systemName: symbol).imageScale(.small) }
+            Text(text)
+        }
+        .font(.caption)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .background(.quaternary, in: Capsule())
     }
 }
 
@@ -541,8 +647,9 @@ struct ArchiveDragInstaller: NSViewRepresentable {
         source.itemsForRows = { [weak model] rows in
             guard let model, let session = model.currentSession, let exe = SevenZip.executable else { return [] }
             return rows.compactMap { row in
-                guard model.items.indices.contains(row) else { return nil }
-                let item = model.items[row]
+                let rows = model.visibleItems
+                guard rows.indices.contains(row) else { return nil }
+                let item = rows[row]
                 return ArchiveDragItem(executable: exe, archive: session.fileURL, password: session.password,
                                        path: item.id, name: item.name, isFolder: item.isFolder)
             }
