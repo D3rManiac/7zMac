@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.1 – 2026-12-16
 ## Unreleased
 
+## 1.0.1 – 2026-12-16
 
 - Release downloads are now signed with a Developer ID and notarized by Apple (`scripts/release-signed.sh`);
   no more "Open Anyway" workaround on first start
