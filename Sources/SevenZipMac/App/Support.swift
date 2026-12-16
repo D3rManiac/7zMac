@@ -55,6 +55,11 @@ enum Fmt {
         return dateFormatter.string(from: date)
     }
 
+    /// "89 %" (localized spacing and sign).
+    static func percent(_ fraction: Double) -> String {
+        fraction.formatted(.percent.precision(.fractionLength(0)))
+    }
+
     static func duration(_ seconds: TimeInterval) -> String {
         guard seconds.isFinite, seconds >= 0 else { return "--:--:--" }
         let s = Int(seconds.rounded())

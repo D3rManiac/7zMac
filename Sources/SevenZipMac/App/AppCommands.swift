@@ -104,6 +104,8 @@ struct AppCommands: Commands {
                 .keyboardShortcut("[")
             Button(L("Forward")) { model?.goForward() }
                 .keyboardShortcut("]")
+            Button(L("Go to Path…")) { model?.isEditingPath = true }
+                .keyboardShortcut("g", modifiers: [.command, .shift])
             Divider()
             Toggle(L("Show Hidden Files"), isOn: $settings.showHiddenFiles)
                 .keyboardShortcut(".", modifiers: [.command, .shift])

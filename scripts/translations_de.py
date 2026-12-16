@@ -306,6 +306,28 @@ DE = {
     "Normal": "Normal",
     "Maximum": "Maximum",
     "Ultra": "Ultra",
+    # Modern main window (sidebar, path bar, inspector)
+    "%@ smaller": "%@ kleiner",
+    "%@ → %@": "%@ → %@",
+    "%d files, %d folders": "%d Dateien, %d Ordner",
+    "%d of %d selected": "%d von %d ausgewählt",
+    "Archive size": "Archivgröße",
+    "Compression": "Kompression",
+    "Contents": "Inhalt",
+    "Drop files here to create an archive": "Dateien hierher ziehen, um ein Archiv zu erstellen",
+    "File": "Datei",
+    "Go to Path…": "Gehe zu Pfad …",
+    "Hide Inspector": "Inspektor ausblenden",
+    "Inspector": "Inspektor",
+    "Locations": "Orte",
+    "Names and contents": "Namen und Inhalt",
+    "No items match \"%@\".": "Keine Treffer für „%@“.",
+    "Recent Archives": "Zuletzt geöffnet",
+    "Remove from Favorites": "Aus Favoriten entfernen",
+    "Search": "Suchen",
+    "Show Inspector": "Inspektor einblenden",
+    "Type": "Typ",
+    "Unpacked": "Entpackt",
 }
 
 # Finder service names (Info.plist NSServices ▸ NSMenuItem ▸ default)
