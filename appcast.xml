@@ -3,6 +3,18 @@
     <channel>
         <title>7zMac</title>
         <item>
+            <title>1.0.2</title>
+            <pubDate>Wed, 16 Dec 2026 11:47:55 +0100</pubDate>
+            <link>https://github.com/D3rManiac/7zMac</link>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<ul><li>Drag files and folders out of an open archive straight into Finder (they are extracted on drop)</li><li>File ▸ Open Recent lists the last opened archives</li><li>Presets in the "Add to Archive" dialog: four built-in ones and your own (passwords are never saved)</li><li>Settings ▸ General ▸ "Use 7zMac for archives" makes 7zMac the default app for archive files</li><li>The update window shows what is new (taken from this changelog)</li><li>"Info" on a large folder no longer freezes the app: the window opens at once and fills in size and file counts when they are known</li><li>Homebrew: <code>brew tap D3rManiac/7zmac https://github.com/D3rManiac/7zMac</code>, then <code>brew install --cask 7zmac</code></li></ul>
+]]></description>
+            <enclosure url="https://github.com/D3rManiac/7zMac/releases/download/v1.0.2/7zMac-1.0.2-arm64.zip" length="3588850" type="application/octet-stream" sparkle:edSignature="dzNwoKK8r/32aSs5Z9CUeJsudTEGLaCxZarb7hTEfD3oQPgAkfY3Aja6kPPmk+tG44vdJpG36qafRpIFTFuoDw=="/>
+        </item>
+        <item>
             <title>1.0.1</title>
             <pubDate>Wed, 16 Dec 2026 11:23:17 +0100</pubDate>
             <sparkle:version>13</sparkle:version>
