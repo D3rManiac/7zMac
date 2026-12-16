@@ -24,7 +24,7 @@
 
 - [Features](#features)
 - [Installation (for everyone)](#installation-for-everyone)
-- [First start: "7zMac can't be opened"](#first-start-7zmac-cant-be-opened)
+- [First start](#first-start)
 - [How to use](#how-to-use)
 - [Finder integration (right-click menu)](#finder-integration-right-click-menu)
 - [Building from source](#building-from-source)
@@ -84,28 +84,31 @@
 
 That's it. 7-Zip itself is already included, you don't need to install anything else.
 
-## First start: "7zMac can't be opened"
+## First start
 
-7zMac is free and not sold through Apple, so it is not "notarized" by Apple.
-The first time you start it, macOS shows a warning such as
-*"Apple could not verify '7zMac' is free of malware"*. You only have to allow it **once**:
+Since 1.0.0 the downloads on the [Releases page](../../releases) are signed with an Apple
+Developer ID and **notarized by Apple**. On the first start macOS only asks
+*"7zMac was downloaded from the Internet. Are you sure you want to open it?"* – click **Open**.
+
+<details>
+<summary>Warning "Apple could not verify 7zMac is free of malware" (older or self-signed builds)</summary>
+
+Builds that are not notarized (for example your own builds that you passed on to someone else) show this
+warning. You only have to allow it **once**:
 
 1. Click **Done** (or **OK**) in the warning.
 2. Open **System Settings** → **Privacy & Security**.
 3. Scroll down. Next to *"7zMac" was blocked…* click **Open Anyway**.
 4. Confirm with your password or Touch ID, then click **Open Anyway** again.
 
-<details>
-<summary>Alternative for people who like the Terminal</summary>
+Terminal alternative:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/7zMac.app
 ```
-
-This removes the "downloaded from the internet" flag from the app.
 </details>
 
-If you build 7zMac yourself (see below), this warning does not appear.
+If you build 7zMac yourself (see below), no warning appears.
 
 ## How to use
 
@@ -142,7 +145,7 @@ If the entries don't show up:
 ## Building from source
 
 You need the free **Xcode Command Line Tools** (the install script asks for them if they are missing).
-No Apple developer account is needed.
+No Apple developer account is needed (only for the notarized release build, see `scripts/release-signed.sh`).
 
 ```bash
 git clone https://github.com/YOUR-GITHUB-NAME/7zMac.git

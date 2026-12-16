@@ -24,7 +24,7 @@
 
 - [Was kann 7zMac?](#was-kann-7zmac)
 - [Installation – Schritt für Schritt](#installation--schritt-für-schritt)
-- [Erster Start: „7zMac kann nicht geöffnet werden“](#erster-start-7zmac-kann-nicht-geöffnet-werden)
+- [Erster Start](#erster-start)
 - [Bedienung](#bedienung)
 - [Rechtsklick-Menü im Finder](#rechtsklick-menü-im-finder)
 - [Selbst bauen (für Entwickler)](#selbst-bauen-für-entwickler)
@@ -68,28 +68,31 @@
 
 Fertig! 7-Zip selbst ist bereits in der App enthalten, du musst nichts weiter installieren.
 
-## Erster Start: „7zMac kann nicht geöffnet werden“
+## Erster Start
 
-7zMac ist kostenlos und wird nicht über Apple verkauft, daher ist es nicht von Apple „beglaubigt“.
-Beim ersten Start zeigt macOS deshalb eine Warnung wie
-*„Apple konnte nicht überprüfen, ob ‚7zMac‘ frei von Schadsoftware ist“*. Das musst du nur **einmal** erlauben:
+Seit 1.0.0 sind die Downloads auf der [Releases-Seite](../../releases) mit einer Apple-Developer-ID
+signiert und **von Apple beglaubigt (notarisiert)**. Beim ersten Start fragt macOS nur noch
+*„7zMac wurde aus dem Internet geladen. Möchtest du es öffnen?“* – klicke auf **Öffnen**.
+
+<details>
+<summary>Warnung „Apple konnte nicht überprüfen, ob 7zMac frei von Schadsoftware ist“ (ältere oder selbst signierte Builds)</summary>
+
+Nicht beglaubigte Builds (z. B. selbst gebaut und an andere weitergegeben) zeigen diese Warnung.
+Du musst sie nur **einmal** erlauben:
 
 1. Klicke in der Meldung auf **Fertig** (bzw. **OK**).
 2. Öffne die **Systemeinstellungen** → **Datenschutz & Sicherheit**.
 3. Scrolle nach unten. Neben *„7zMac“ wurde blockiert …* auf **Dennoch öffnen** klicken.
 4. Mit Passwort oder Touch ID bestätigen und nochmals **Dennoch öffnen** klicken.
 
-<details>
-<summary>Alternative über das Terminal</summary>
+Alternative über das Terminal:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/7zMac.app
 ```
-
-Damit wird die Markierung „aus dem Internet geladen“ von der App entfernt.
 </details>
 
-Wenn du 7zMac selbst baust (siehe unten), erscheint diese Warnung nicht.
+Wenn du 7zMac selbst baust (siehe unten), erscheint keine Warnung.
 
 ## Bedienung
 

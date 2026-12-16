@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Release downloads are now signed with a Developer ID and notarized by Apple (`scripts/release-signed.sh`);
+  no more "Open Anyway" workaround on first start
 - Extracted files get their original creation date when the archive stores one
   (e.g. ZIP and 7z archives made with 7-Zip or WinRAR on Windows); before, macOS showed the
   modification date as creation date
