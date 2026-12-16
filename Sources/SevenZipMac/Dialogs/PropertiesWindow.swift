@@ -7,21 +7,24 @@ import SwiftUI
 enum PropertiesWindow {
     static func showFiles(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
-        Task {
-            let total = await Ops.totalSize(of: urls)
+        let single = urls.count == 1 ? urls[0] : nil
+        let v = try? single?.resourceValues(forKeys: [.localizedTypeDescriptionKey, .creationDateKey,
+                                                      .contentModificationDateKey, .contentAccessDateKey,
+                                                      .isDirectoryKey])
+        let isDirectory = v?.isDirectory == true
+
+        // The window appears at once; sizes and counts of big folders are filled in when they are known.
+        func rows(total: UInt64?, counts: (Int, Int)?) -> [(String, String)] {
+            let size = total.map { "\(Fmt.size($0)) (\(Fmt.bytes($0)) \(L("bytes")))" } ?? L("Calculating…")
             var rows: [(String, String)] = []
-            if urls.count == 1, let url = urls.first {
-                let v = try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey, .creationDateKey,
-                                                          .contentModificationDateKey, .contentAccessDateKey,
-                                                          .isDirectoryKey])
+            if let url = single {
                 rows.append((L("Name"), url.lastPathComponent))
                 rows.append((L("Folder"), url.deletingLastPathComponent().path))
                 rows.append((L("Kind"), v?.localizedTypeDescription ?? ""))
-                rows.append((L("Size"), "\(Fmt.size(total)) (\(Fmt.bytes(total)) \(L("bytes")))"))
-                if v?.isDirectory == true {
-                    let (files, folders) = count(url)
-                    rows.append((L("Files"), "\(files)"))
-                    rows.append((L("Folders"), "\(folders)"))
+                rows.append((L("Size"), size))
+                if isDirectory {
+                    rows.append((L("Files"), counts.map { "\($0.0)" } ?? L("Calculating…")))
+                    rows.append((L("Folders"), counts.map { "\($0.1)" } ?? L("Calculating…")))
                 }
                 rows.append((L("Modified"), Fmt.date(v?.contentModificationDate)))
                 rows.append((L("Created"), Fmt.date(v?.creationDate)))
@@ -29,12 +32,23 @@ enum PropertiesWindow {
             } else {
                 rows.append((L("Items"), "\(urls.count)"))
                 rows.append((L("Folder"), urls[0].deletingLastPathComponent().path))
-                rows.append((L("Size"), "\(Fmt.size(total)) (\(Fmt.bytes(total)) \(L("bytes")))"))
+                rows.append((L("Size"), size))
             }
-            let title = urls.count == 1 ? urls[0].lastPathComponent : LF("%d items", urls.count)
-            InfoWindow.show(title: L("Properties") + " – " + title, width: 460, height: 320) {
-                PropertiesView(sections: [(L("General"), rows)])
-            }
+            return rows
+        }
+
+        let model = PropertiesModel(sections: [(L("General"), rows(total: nil, counts: nil))])
+        let title = single?.lastPathComponent ?? LF("%d items", urls.count)
+        InfoWindow.show(title: L("Properties") + " – " + title, width: 460, height: 320) {
+            LivePropertiesView(model: model)
+        }
+        Task {
+            // Both walk the folder tree – off the main thread, or the app freezes on big folders.
+            async let total = Ops.totalSize(of: urls)
+            async let counts: (Int, Int)? = isDirectory && single != nil
+                ? Task.detached(priority: .utility) { count(single!) }.value : nil
+            let (t, c) = await (total, counts)
+            model.sections = [(L("General"), rows(total: t, counts: c))]
         }
     }
 
@@ -82,7 +96,7 @@ enum PropertiesWindow {
         }
     }
 
-    private static func count(_ url: URL) -> (Int, Int) {
+    private nonisolated static func count(_ url: URL) -> (Int, Int) {
         var files = 0, folders = 0
         let e = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [.isDirectoryKey])
         while let f = e?.nextObject() as? URL {
@@ -90,6 +104,17 @@ enum PropertiesWindow {
         }
         return (files, folders)
     }
+}
+
+@MainActor
+final class PropertiesModel: ObservableObject {
+    @Published var sections: [(String, [(String, String)])]
+    init(sections: [(String, [(String, String)])]) { self.sections = sections }
+}
+
+struct LivePropertiesView: View {
+    @ObservedObject var model: PropertiesModel
+    var body: some View { PropertiesView(sections: model.sections) }
 }
 
 struct PropertiesView: View {

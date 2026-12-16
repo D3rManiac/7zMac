@@ -82,6 +82,7 @@ DE = {
     "Can not create folder": "Ordner kann nicht erstellt werden",
     "Can not open file \"%@\" as archive": "Die Datei „%@“ kann nicht als Archiv geöffnet werden",
     "Can not open the file as archive": "Die Datei kann nicht als Archiv geöffnet werden",
+    "Calculating…": "Wird berechnet…",
     "Cancel": "Abbrechen",
     "Save": "Sichern",
     "Checksum calculation": "Prüfsummenberechnung",

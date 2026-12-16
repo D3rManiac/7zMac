@@ -51,6 +51,7 @@
 "CPU threads:" = "CPU-Threads:";
 "CRC" = "CRC";
 "CRC SHA" = "CRC SHA";
+"Calculating…" = "Wird berechnet…";
 "Can not create folder" = "Ordner kann nicht erstellt werden";
 "Can not open file \"%@\" as archive" = "Die Datei „%@“ kann nicht als Archiv geöffnet werden";
 "Can not open the file as archive" = "Die Datei kann nicht als Archiv geöffnet werden";
