@@ -3,8 +3,8 @@
 #   brew tap D3rManiac/7zmac https://github.com/D3rManiac/7zMac
 #   brew install --cask 7zmac
 cask "7zmac" do
-  version "1.0.2"
-  sha256 "ce50c1b5a170e505643fee803b968e6b22b7ca40b0056cf5165aa6b46581f32a"
+  version "1.0.3"
+  sha256 "fb2c55758f80c820eb05178c06f2f640abb624ff06a8d06b68bc8a27b9bdfa73"
 
   url "https://github.com/D3rManiac/7zMac/releases/download/v#{version}/7zMac-#{version}-arm64.dmg"
   name "7zMac"
