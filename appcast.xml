@@ -3,6 +3,18 @@
     <channel>
         <title>7zMac</title>
         <item>
+            <title>1.0.6</title>
+            <pubDate>Wed, 16 Dec 2026 16:32:47 +0100</pubDate>
+            <link>https://github.com/D3rManiac/7zMac</link>
+            <sparkle:version>40</sparkle:version>
+            <sparkle:shortVersionString>1.0.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<ul><li>Fixed: after a click on a file or folder inside an archive, the next click elsewhere in the window was lost – most visibly, the sidebar did not react (since 1.0.4). A plain click started an invisible drag that never ended; dragging out of an archive now only starts when the mouse really moves, and the click after a finished drag is no longer lost either</li><li>Sidebar rows always react to a click; clicking the open archive goes back to its top level</li></ul>
+]]></description>
+            <enclosure url="https://github.com/D3rManiac/7zMac/releases/download/v1.0.6/7zMac-1.0.6-arm64.zip" length="3708353" type="application/octet-stream" sparkle:edSignature="2LBXRGvtFTPdsou4111GzjFKgnIpho6lD1e/k4YPk1grIaqkiEt0CHNcJjjSv50wzw7HwMgJbaOmDSJfiPEyBg=="/>
+        </item>
+        <item>
             <title>1.0.5</title>
             <pubDate>Wed, 16 Dec 2026 15:58:17 +0100</pubDate>
             <link>https://github.com/D3rManiac/7zMac</link>
@@ -25,18 +37,6 @@
             <description><![CDATA[<ul><li>Dragging files and folders out of an archive into Finder works now (1.0.2 offered the drag, but Finder did not accept it). The whole selection is dragged, and files are extracted on drop</li><li>"Use 7zMac for archives" no longer ends with "The file couldn't be opened": archive types macOS does not know (deb, rpm, msi) are skipped, and a message says how many types were set</li></ul>
 ]]></description>
             <enclosure url="https://github.com/D3rManiac/7zMac/releases/download/v1.0.4/7zMac-1.0.4-arm64.zip" length="3600645" type="application/octet-stream" sparkle:edSignature="apXNi32ylC7x5htvtulKBGxNB3cgvmfCZMppRX9aG/6W0Z7em7j8pvmE+w5YO5EN/RkUNp+zcQKNXo8w+d+uDA=="/>
-        </item>
-        <item>
-            <title>1.0.3</title>
-            <pubDate>Wed, 16 Dec 2026 11:56:06 +0100</pubDate>
-            <link>https://github.com/D3rManiac/7zMac</link>
-            <sparkle:version>23</sparkle:version>
-            <sparkle:shortVersionString>1.0.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<ul><li>7zMac now looks for updates at every start (before: once a day, and never on the first start). Can be switched off in Settings ▸ General</li><li>The updater writes what it does to the system log (Console.app, search for "7zMac update")</li></ul>
-]]></description>
-            <enclosure url="https://github.com/D3rManiac/7zMac/releases/download/v1.0.3/7zMac-1.0.3-arm64.zip" length="3592078" type="application/octet-stream" sparkle:edSignature="upzMvjTcYa2e251pK7NCZyiqPR8xRjKz0Us3bR/oUn3SO6HL5upDXDPvCVJO+K9s06d0MtxPMj7obdQBpGN2BQ=="/>
         </item>
     </channel>
 </rss>
