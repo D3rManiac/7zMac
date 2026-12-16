@@ -18,6 +18,7 @@
 "7-Zip is free software by Igor Pavlov, licensed under the GNU LGPL. 7zMac is an unofficial project and not affiliated with 7-Zip." = "7-Zip ist freie Software von Igor Pavlov unter der GNU LGPL. 7zMac ist ein inoffizielles Projekt und steht in keiner Verbindung zu 7-Zip.";
 "7-Zip program in use" = "Verwendetes 7-Zip-Programm";
 "7zMac needs the 7-Zip command line program \"7zz\". It is normally bundled with the app. You can also install it with Homebrew (brew install sevenzip) or choose it in Settings." = "7zMac benötigt das 7-Zip-Kommandozeilenprogramm „7zz“. Normalerweise ist es in der App enthalten. Du kannst es auch mit Homebrew installieren (brew install sevenzip) oder in den Einstellungen auswählen.";
+"7zMac now opens %d archive types (7z, zip, rar, tar …) when you double-click them in Finder." = "7zMac öffnet jetzt %d Archivtypen (7z, zip, rar, tar …) per Doppelklick im Finder.";
 "A graphical file manager for 7-Zip on macOS, modelled after the 7-Zip File Manager for Windows." = "Ein grafischer Dateimanager für 7-Zip auf macOS, angelehnt an den 7-Zip-Dateimanager für Windows.";
 "About 7zMac" = "Über 7zMac";
 "Absolute pathnames" = "Absolute Pfadangaben";

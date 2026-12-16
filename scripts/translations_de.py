@@ -83,6 +83,8 @@ DE = {
     "Can not open file \"%@\" as archive": "Die Datei „%@“ kann nicht als Archiv geöffnet werden",
     "Can not open the file as archive": "Die Datei kann nicht als Archiv geöffnet werden",
     "Calculating…": "Wird berechnet…",
+    "7zMac now opens %d archive types (7z, zip, rar, tar …) when you double-click them in Finder.":
+        "7zMac öffnet jetzt %d Archivtypen (7z, zip, rar, tar …) per Doppelklick im Finder.",
     "Cancel": "Abbrechen",
     "Save": "Sichern",
     "Checksum calculation": "Prüfsummenberechnung",
