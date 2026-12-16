@@ -355,6 +355,7 @@ private struct FileList: View {
         } rows: {
             ForEach(model.items) { item in
                 TableRow(item)
+                    .itemProvider { archiveProvider(for: item) }
             }
         }
         .contextMenu(forSelectionType: BrowserItem.ID.self) { ids in
@@ -364,6 +365,29 @@ private struct FileList: View {
         }
         .onKeyPress(.delete) { model.goUp(); return .handled }
         .id("archive")
+    }
+
+    /// Drag out of an archive: the item is extracted when the drop target (Finder …) asks for it.
+    private func archiveProvider(for item: BrowserItem) -> NSItemProvider? {
+        guard let session = model.currentSession else { return nil }
+        let provider = NSItemProvider()
+        provider.suggestedName = item.name
+        let type: UTType = item.isFolder ? .folder : .data
+        provider.registerFileRepresentation(forTypeIdentifier: type.identifier, fileOptions: [], visibility: .all) { completion in
+            Task { @MainActor in
+                guard let result = await Ops.extractToTemporary(session.fileURL, displayName: session.displayName,
+                                                                items: [item.id], password: session.password, parent: nil) else {
+                    completion(nil, false, CocoaError(.fileReadUnknown))
+                    return
+                }
+                if let pw = result.password { session.password = pw }
+                var path = item.id
+                while path.hasSuffix("/") { path.removeLast() }
+                completion(result.folder.appendingPathComponent(path), false, nil)
+            }
+            return nil
+        }
+        return provider
     }
 
     private func loadURLs(_ providers: [NSItemProvider], completion: @escaping ([URL]) -> Void) {

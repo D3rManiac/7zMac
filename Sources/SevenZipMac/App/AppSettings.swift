@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SevenZipKit
 import SwiftUI
@@ -20,6 +21,11 @@ final class AppSettings: ObservableObject {
     @Published var showToolbarLabels: Bool { didSet { defaults.set(showToolbarLabels, forKey: "showToolbarLabels") } }
     @Published var favorites: [String] { didSet { defaults.set(favorites, forKey: "favorites") } }
     @Published var archiveHistory: [String] { didSet { defaults.set(archiveHistory, forKey: "archiveHistory") } }
+
+    @Published var recentArchives: [String] { didSet { defaults.set(recentArchives, forKey: "recentArchives") } }
+    @Published var presets: [CompressionPreset] {
+        didSet { defaults.set(try? JSONEncoder().encode(presets), forKey: "compressionPresets") }
+    }
 
     private init() {
         defaults.register(defaults: [
@@ -45,6 +51,16 @@ final class AppSettings: ObservableObject {
         showToolbarLabels = defaults.bool(forKey: "showToolbarLabels")
         favorites = defaults.stringArray(forKey: "favorites") ?? []
         archiveHistory = defaults.stringArray(forKey: "archiveHistory") ?? []
+        recentArchives = defaults.stringArray(forKey: "recentArchives") ?? []
+        presets = defaults.data(forKey: "compressionPresets").flatMap { try? JSONDecoder().decode([CompressionPreset].self, from: $0) } ?? []
+    }
+
+    /// Remembers an opened archive for File ▸ Open Recent (and the Dock menu).
+    func noteRecent(_ url: URL) {
+        NSDocumentController.shared.noteNewRecentDocumentURL(url)
+        var r = recentArchives.filter { $0 != url.path }
+        r.insert(url.path, at: 0)
+        recentArchives = Array(r.prefix(10))
     }
 
     /// Remembers archive paths typed/used in the "Add to archive" dialog.
