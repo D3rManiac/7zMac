@@ -16,48 +16,46 @@ struct SidebarView: View {
         var isCustomFavorite = false
     }
 
-    /// Not a `List`: its table view tracks the mouse itself and swallowed the mouse-up, so
-    /// clicks on rows got lost. Plain buttons in a scroll view always receive the click – also
-    /// on the row that is already highlighted (the open archive, while browsing its folders).
+    /// A sidebar `List` whose rows are buttons instead of a list selection: a click always
+    /// arrives, also on the row that is already highlighted (the open archive, while browsing
+    /// its folders). Not a plain `ScrollView`: under the window toolbar its content was drawn
+    /// lower than where it reacted to clicks (1.0.6).
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 1) {
-                section(L("Favorites"), favorites)
-                if !recents.isEmpty { section(L("Recent Archives"), recents) }
-                section(L("Locations"), locations)
+        List {
+            Section(L("Favorites")) {
+                ForEach(favorites) { row($0) }
             }
-            .padding(.horizontal, 10)
-            .padding(.bottom, 8)
+            if !recents.isEmpty {
+                Section(L("Recent Archives")) {
+                    ForEach(recents) { row($0) }
+                }
+            }
+            Section(L("Locations")) {
+                ForEach(locations) { row($0) }
+            }
         }
+        .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom) { dropZone }
-    }
-
-    @ViewBuilder
-    private func section(_ title: String, _ entries: [Entry]) -> some View {
-        Text(title)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.tertiary)
-            .padding(.horizontal, 8)
-            .padding(.top, 12)
-            .padding(.bottom, 4)
-        ForEach(entries) { row($0) }
     }
 
     private func row(_ entry: Entry) -> some View {
         Button { activate(entry) } label: {
-            HStack(spacing: 7) {
-                Image(systemName: entry.symbol)
-                    .frame(width: 20)
-                    .foregroundStyle(.secondary)
+            Label {
                 Text(entry.name).lineLimit(1).truncationMode(.middle)
+            } icon: {
+                Image(systemName: entry.symbol)
             }
+            // The whole row reacts, not only the height of the text.
             .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 6).fill(entry.path == currentPath ? Color.primary.opacity(0.12) : .clear))
+            .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(entry.path == currentPath ? Color.primary.opacity(0.12) : .clear)
+                .padding(.horizontal, 10))
         .help(entry.path)
         .contextMenu {
             Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.path)]) }

@@ -3,6 +3,18 @@
     <channel>
         <title>7zMac</title>
         <item>
+            <title>1.0.7</title>
+            <pubDate>Wed, 16 Dec 2026 16:46:54 +0100</pubDate>
+            <link>https://github.com/D3rManiac/7zMac</link>
+            <sparkle:version>43</sparkle:version>
+            <sparkle:shortVersionString>1.0.7</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description><![CDATA[<ul><li>Fixed the sidebar of 1.0.6: the rows reacted to clicks about a toolbar height above where they were drawn. Rows now react exactly where they are shown, over their whole height and width</li></ul>
+]]></description>
+            <enclosure url="https://github.com/D3rManiac/7zMac/releases/download/v1.0.7/7zMac-1.0.7-arm64.zip" length="3708346" type="application/octet-stream" sparkle:edSignature="l/PEvw9dTis4JPkRUrUdndAUylC8Gls0nd2sO9mg3p8xXE2KsS8OWqlFJq9ZlU8HOiNx71TcPXE2bqm3tsqsAw=="/>
+        </item>
+        <item>
             <title>1.0.6</title>
             <pubDate>Wed, 16 Dec 2026 16:32:47 +0100</pubDate>
             <link>https://github.com/D3rManiac/7zMac</link>
@@ -25,18 +37,6 @@
             <description><![CDATA[<ul><li>New main window: sidebar (favorites, recent archives, volumes, drop zone to create an archive), toolbar in the title bar with a search field that filters the current folder, breadcrumb path bar (double-click or ⇧⌘G to type a path) and an inspector with item details, compression ratio and archive properties</li><li>New Compression column; CRC, method, attributes and encrypted are hidden by default (right-click the column header to show them) and listed in the inspector</li><li>The title shows the name of the archive or folder, the subtitle its type and compression</li><li>Windows are no longer forced to a fixed size when they open; macOS restores the size you last used</li></ul>
 ]]></description>
             <enclosure url="https://github.com/D3rManiac/7zMac/releases/download/v1.0.5/7zMac-1.0.5-arm64.zip" length="3706049" type="application/octet-stream" sparkle:edSignature="nk6FlHKlwkpZ7FADUIAnOdUdg8FTsusZsdR8IzBUeSGy2Y/arqRmXuJ/CWk67TDzRu6L2BMlNvjeSkszOhl5CQ=="/>
-        </item>
-        <item>
-            <title>1.0.4</title>
-            <pubDate>Wed, 16 Dec 2026 12:29:40 +0100</pubDate>
-            <link>https://github.com/D3rManiac/7zMac</link>
-            <sparkle:version>29</sparkle:version>
-            <sparkle:shortVersionString>1.0.4</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description><![CDATA[<ul><li>Dragging files and folders out of an archive into Finder works now (1.0.2 offered the drag, but Finder did not accept it). The whole selection is dragged, and files are extracted on drop</li><li>"Use 7zMac for archives" no longer ends with "The file couldn't be opened": archive types macOS does not know (deb, rpm, msi) are skipped, and a message says how many types were set</li></ul>
-]]></description>
-            <enclosure url="https://github.com/D3rManiac/7zMac/releases/download/v1.0.4/7zMac-1.0.4-arm64.zip" length="3600645" type="application/octet-stream" sparkle:edSignature="apXNi32ylC7x5htvtulKBGxNB3cgvmfCZMppRX9aG/6W0Z7em7j8pvmE+w5YO5EN/RkUNp+zcQKNXo8w+d+uDA=="/>
         </item>
     </channel>
 </rss>
