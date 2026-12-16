@@ -74,12 +74,36 @@ final class ArchiveDragSource: NSObject, NSDraggingSource, NSFilePromiseProvider
         return q
     }()
 
-    /// Called by the table when the user starts dragging `row`. Starts an AppKit dragging
-    /// session with file promises instead of SwiftUI's own drag. Returns false if that is not possible.
+    /// Called by the table for the row under the mouse. Starts an AppKit dragging session
+    /// with file promises instead of SwiftUI's own drag. Returns false if no drag was started.
+    ///
+    /// SwiftUI asks for the item provider on the mouse-down already, before anything is
+    /// dragged. A session started right then does not always see the mouse-up of a quick
+    /// click, keeps waiting and swallows the next click elsewhere in the window (1.0.4/1.0.5:
+    /// the sidebar did not react after a click in an archive). So wait here, like AppKit views
+    /// do in mouseDown, until the mouse is really dragged – or released, then it was a click.
     func beginDrag(row: Int) -> Bool {
-        guard let window, let event = NSApp.currentEvent, event.window === window,
-              event.type == .leftMouseDragged || event.type == .leftMouseDown,
-              let table = tableView(at: event.locationInWindow, in: window) else { return false }
+        guard let window, let down = NSApp.currentEvent, down.window === window else { return false }
+        let event = down   // the session is started from the mouse-down, as AppKit expects
+        switch down.type {
+        case .leftMouseDragged:
+            break
+        case .leftMouseDown:
+            let start = down.locationInWindow
+            while true {
+                guard let next = window.nextEvent(matching: [.leftMouseUp, .leftMouseDragged]) else { return false }
+                if next.type == .leftMouseUp {
+                    // A click: hand the mouse-up back to the table.
+                    NSApp.postEvent(next, atStart: true)
+                    return false
+                }
+                let p = next.locationInWindow
+                if abs(p.x - start.x) > 3 || abs(p.y - start.y) > 3 { break }
+            }
+        default:
+            return false
+        }
+        guard let table = tableView(at: down.locationInWindow, in: window) else { return false }
 
         // Drag the whole selection if the row is part of it, else only this row.
         let rows = table.selectedRowIndexes.contains(row) ? table.selectedRowIndexes : IndexSet(integer: row)
@@ -113,6 +137,19 @@ final class ArchiveDragSource: NSObject, NSDraggingSource, NSFilePromiseProvider
 
     nonisolated func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
         .copy
+    }
+
+    /// The dragging session takes the mouse-up, but the table is still tracking the mouse-down
+    /// that started the drag and would take the next click's mouse-up instead. Give it one.
+    nonisolated func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        Task { @MainActor in
+            guard let window = self.window,
+                  let up = NSEvent.mouseEvent(with: .leftMouseUp, location: window.mouseLocationOutsideOfEventStream,
+                                              modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                              windowNumber: window.windowNumber, context: nil, eventNumber: 0,
+                                              clickCount: 1, pressure: 0) else { return }
+            NSApp.postEvent(up, atStart: true)
+        }
     }
 
     // MARK: NSFilePromiseProviderDelegate
