@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.2 – 2026-12-16
+
 - Drag files and folders out of an open archive straight into Finder (they are extracted on drop)
 - File ▸ Open Recent lists the last opened archives
 - Presets in the "Add to Archive" dialog: four built-in ones and your own (passwords are never saved)
