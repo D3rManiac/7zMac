@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- New main window: sidebar (favorites, recent archives, volumes, drop zone to create an archive),
+  toolbar in the title bar with a search field that filters the current folder, breadcrumb path
+  bar (double-click or ⇧⌘G to type a path) and an inspector with item details, compression ratio
+  and archive properties
+- New Compression column; CRC, method, attributes and encrypted are hidden by default (right-click
+  the column header to show them) and listed in the inspector
+- The title shows the name of the archive or folder, the subtitle its type and compression
+- Windows are no longer forced to a fixed size when they open; macOS restores the size you last used
+
 ## 1.0.4 – 2026-12-16
 
 - Dragging files and folders out of an archive into Finder works now (1.0.2 offered the drag, but

@@ -46,7 +46,6 @@ struct BrowserWindow: View {
             window.tabbingMode = .preferred
             // Never bring back windows of the last session – only what the user opens.
             window.isRestorable = false
-            if window.frame.width < 1240 { window.setContentSize(NSSize(width: 1320, height: max(window.frame.height, 760))) }
             router.openWindow = { value in openWindow(id: "browser", value: value) }
             router.windowAppeared(model, window: window, isPlainWindow: initialPath == nil)
         })
@@ -79,6 +78,8 @@ private struct BrowserToolbar: ToolbarContent {
                 .disabled(!model.canGoBack).help(L("Back"))
             Button { model.goForward() } label: { Label(L("Forward"), systemImage: "chevron.right") }
                 .disabled(!model.canGoForward).help(L("Forward"))
+            Button { model.goUp() } label: { Label(L("Up One Level"), systemImage: "chevron.up") }
+                .disabled(!model.canGoUp).help(L("Up One Level"))
         }
         ToolbarItem(placement: .primaryAction) {
             Button { model.extractAction() } label: {

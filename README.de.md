@@ -33,8 +33,9 @@
 
 ## Was kann 7zMac?
 
-- **Dateimanager wie unter Windows:** Symbolleiste mit *Hinzufügen, Entpacken, Testen, Kopieren,
-  Verschieben, Löschen, Info*, Adresszeile, sortierbare Spalten, Statusleiste
+- **Dateimanager für Archive:** Symbolleiste mit *Entpacken, Hinzufügen, Testen, Kopieren,
+  Verschieben, Löschen, Info* und Suchfeld, Seitenleiste mit Favoriten und zuletzt geöffneten
+  Archiven, Pfadleiste, Inspektor mit Details und Kompressionsrate, sortierbare Spalten, Statusleiste
 - **Archive wie Ordner durchsuchen** – auch Archive in Archiven
 - **Packen** als 7z, zip, tar, tar.gz, tar.xz, tar.bz2, gzip, bzip2, xz, wim – mit allen Optionen
   (Kompressionsstärke, Verfahren, Wörterbuchgröße, Solid-Blöcke, Threads, Aufteilen in Teildateien)
@@ -163,7 +164,7 @@ Nein. RAR ist ein geschütztes Format – 7-Zip (und damit 7zMac) kann RAR nur *
 7-Zip erlaubt bei ZIP nur Passwörter aus einfachen ASCII-Zeichen. Nimm ein anderes Passwort oder das 7z-Format.
 
 **Warum kann ich ein .rar-, .iso- oder .tar.gz-Archiv nicht verändern?**
-7-Zip kann nur 7z-, zip-, tar- und wim-Archive bearbeiten. Andere Formate sind schreibgeschützt (Schloss-Symbol).
+7-Zip kann nur 7z-, zip-, tar- und wim-Archive bearbeiten. Andere Formate sind schreibgeschützt („Schreibgeschützt“ in der Statusleiste).
 
 **Sendet 7zMac Daten ins Internet?**
 Nur die Update-Prüfung. Bei jedem Start (und einmal am Tag, solange es läuft) lädt 7zMac eine kleine Datei (`appcast.xml`) von GitHub, um zu sehen, ob es eine neue Version gibt (über Sparkle; GitHub sieht dabei deine IP-Adresse wie bei jedem Download). Über dich oder deine Dateien wird nichts gesendet, es gibt keine Statistik. Du kannst die Prüfung unter *Einstellungen → Allgemein → Automatisch nach Updates suchen* abschalten.

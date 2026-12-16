@@ -40,6 +40,16 @@ struct SidebarView: View {
         } icon: {
             Image(systemName: entry.symbol)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        // The row of the open archive stays highlighted while browsing its folders: a click
+        // on it does not change the selection, so go back to the top of the archive here.
+        .simultaneousGesture(TapGesture().onEnded {
+            if let root = model.rootSession, root.fileURL.path == entry.path,
+               model.currentSession !== root || !model.currentArchiveFolder.isEmpty {
+                model.navigate(to: .archive(root, folder: ""))
+            }
+        })
         .help(entry.path)
         .tag(entry.path)
         .contextMenu {
