@@ -166,7 +166,7 @@ Nein. RAR ist ein geschütztes Format – 7-Zip (und damit 7zMac) kann RAR nur *
 7-Zip kann nur 7z-, zip-, tar- und wim-Archive bearbeiten. Andere Formate sind schreibgeschützt (Schloss-Symbol).
 
 **Sendet 7zMac Daten ins Internet?**
-Nur die Update-Prüfung. Einmal am Tag lädt 7zMac eine kleine Datei (`appcast.xml`) von GitHub, um zu sehen, ob es eine neue Version gibt (über Sparkle; GitHub sieht dabei deine IP-Adresse wie bei jedem Download). Über dich oder deine Dateien wird nichts gesendet, es gibt keine Statistik. Du kannst die Prüfung unter *Einstellungen → Allgemein → Automatisch nach Updates suchen* abschalten.
+Nur die Update-Prüfung. Bei jedem Start (und einmal am Tag, solange es läuft) lädt 7zMac eine kleine Datei (`appcast.xml`) von GitHub, um zu sehen, ob es eine neue Version gibt (über Sparkle; GitHub sieht dabei deine IP-Adresse wie bei jedem Download). Über dich oder deine Dateien wird nichts gesendet, es gibt keine Statistik. Du kannst die Prüfung unter *Einstellungen → Allgemein → Automatisch nach Updates suchen* abschalten.
 
 **Etwas funktioniert nicht.**
 Bitte ein [Issue](../../issues) anlegen: Was hast du gemacht, was hast du erwartet, was ist passiert?

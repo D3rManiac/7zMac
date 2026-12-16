@@ -200,7 +200,7 @@ The ZIP format only supports plain ASCII passwords in 7-Zip. Use another passwor
 Files opened from inside archives are extracted to a temporary folder that is deleted when 7zMac quits.
 
 **Does 7zMac send any data anywhere?**
-Only the update check. Once a day 7zMac downloads a small file (`appcast.xml`) from GitHub to see whether a new version exists (via Sparkle; GitHub sees your IP address like for any download). Nothing about you or your files is sent, and there is no telemetry. You can switch the check off in *Settings → General → Check for updates automatically*.
+Only the update check. At every start (and once a day while it runs) 7zMac downloads a small file (`appcast.xml`) from GitHub to see whether a new version exists (via Sparkle; GitHub sees your IP address like for any download). Nothing about you or your files is sent, and there is no telemetry. You can switch the check off in *Settings → General → Check for updates automatically*.
 
 **Something doesn't work.**
 Please open an [issue](../../issues) and describe what you did, what you expected and what happened.
