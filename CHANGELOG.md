@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.3 – 2026-12-16
+
+- 7zMac now looks for updates at every start (before: once a day, and never on the first start).
+  Can be switched off in Settings ▸ General
+- The updater writes what it does to the system log (Console.app, search for "7zMac update")
+
 ## 1.0.2 – 2026-12-16
 
 - Drag files and folders out of an open archive straight into Finder (they are extracted on drop)
