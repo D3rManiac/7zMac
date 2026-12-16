@@ -90,6 +90,9 @@ struct BrowserItem: Identifiable, Hashable {
     let url: URL?
     /// Path inside the archive.
     let archivePath: String?
+    /// false in solid archives: 7-Zip reports the packed size of a whole block on one of its
+    /// files and nothing on the others, so a ratio per item would be wrong.
+    var hasOwnPackedSize = true
 
     // Non-optional keys for sorting.
     var sortName: String { name }
@@ -103,7 +106,7 @@ struct BrowserItem: Identifiable, Hashable {
     /// How much smaller the item is in the archive (0…1). nil when unknown, e.g. for files
     /// in solid blocks whose packed size 7-Zip does not report.
     var savedFraction: Double? {
-        guard let size, size > 0, let packedSize, packedSize > 0 else { return nil }
+        guard hasOwnPackedSize, let size, size > 0, let packedSize, packedSize > 0 else { return nil }
         return max(0, 1 - Double(packedSize) / Double(size))
     }
 }
@@ -123,7 +126,11 @@ final class BrowserModel: ObservableObject {
     @Published var isEditingPath = false
     /// Search field in the toolbar: filters the current folder by name.
     @Published var filterText = "" {
-        didSet { if filterText != oldValue { selection = selection.filter { id in visibleItems.contains { $0.id == id } } } }
+        didSet {
+            guard filterText != oldValue, !selection.isEmpty else { return }
+            let visible = Set(visibleItems.map(\.id))
+            if !selection.isSubset(of: visible) { selection.formIntersection(visible) }
+        }
     }
     @Published private(set) var isBusy = false
     @Published private(set) var errorMessage: String?
@@ -453,7 +460,8 @@ final class BrowserModel: ObservableObject {
                 method: e?.method ?? "",
                 comment: e?.comment ?? "",
                 kind: "",
-                url: nil, archivePath: child.path)
+                url: nil, archivePath: child.path,
+                hasOwnPackedSize: !session.listing.isSolid)
         }
         applySort()
     }

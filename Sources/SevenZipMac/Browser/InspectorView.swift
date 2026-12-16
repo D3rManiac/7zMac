@@ -108,7 +108,7 @@ private struct MultipleDetails: View {
         VStack(alignment: .leading, spacing: 16) {
             Header(icon: NSWorkspace.shared.icon(for: .item), title: LF("%d object(s) selected", items.count),
                    subtitle: Fmt.size(size))
-            if model.isInArchive, packed > 0, size > 0, packed < size {
+            if model.isInArchive, items.allSatisfy(\.hasOwnPackedSize), packed > 0, size > 0, packed < size {
                 RatioCard(saved: 1 - Double(packed) / Double(size), from: size, to: packed)
             }
             if model.isInArchive {

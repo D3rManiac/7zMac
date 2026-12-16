@@ -10,7 +10,7 @@ struct SevenZipMacApp: App {
         WindowGroup(id: "browser", for: String.self) { $path in
             BrowserWindow(initialPath: path)
         }
-        .defaultSize(width: 1100, height: 640)
+        .defaultSize(width: 1320, height: 760)
         // Opening files is handled by OpenRouter – SwiftUI must not create extra windows for it.
         .handlesExternalEvents(matching: [])
         .commands { AppCommands() }

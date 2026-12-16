@@ -34,11 +34,13 @@
 
 ## Features
 
-**File manager like on Windows**
-- Toolbar with **Add, Extract, Test, Copy, Move, Delete, Info**
-- Address bar – type a path, even *into* an archive: `/Users/me/Downloads/photos.zip/2024`
+**File manager for archives**
+- Toolbar in the title bar with **Extract, Add, Test, Copy, Move, Delete, Info** and a search field that filters the current folder
+- Sidebar with favorite folders, recently opened archives, volumes and a drop zone that creates a new archive
+- Path bar with breadcrumbs through folders and archives; double-click it (or press ⇧⌘G) to type a path, even *into* an archive: `/Users/me/Downloads/photos.zip/2024`
+- Inspector with the details of the selected item, its compression ratio and the properties of the archive
 - Browse archives like folders, archives inside archives (e.g. `.tar` in `.tar.gz`) included
-- Sortable columns: Name, Size, Packed Size, Modified, Created, Attributes, Encrypted, CRC, Method, Comment (right-click the header to show/hide columns)
+- Sortable columns: Name, Size, Packed Size, Compression, Modified – and on request Created, Attributes, Encrypted, CRC, Method, Comment (right-click the header to show/hide columns)
 - Back / forward / up one level, favorites, status bar with selection size
 - Drag & drop: drop files onto an open archive to add them
 
@@ -194,7 +196,7 @@ No. RAR is a proprietary format – 7-Zip (and therefore 7zMac) can only *extrac
 The ZIP format only supports plain ASCII passwords in 7-Zip. Use another password or the 7z format.
 
 **Why can't I change a .rar / .iso / .tar.gz archive?**
-7-Zip can only modify 7z, zip, tar and wim archives. Other formats are read-only (lock icon in the toolbar).
+7-Zip can only modify 7z, zip, tar and wim archives. Other formats are read-only ("Read-only" in the status bar).
 
 **Where are temporary files stored?**
 Files opened from inside archives are extracted to a temporary folder that is deleted when 7zMac quits.
