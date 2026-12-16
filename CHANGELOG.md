@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.5 – 2026-12-16
+
 - New main window: sidebar (favorites, recent archives, volumes, drop zone to create an archive),
   toolbar in the title bar with a search field that filters the current folder, breadcrumb path
   bar (double-click or ⇧⌘G to type a path) and an inspector with item details, compression ratio
