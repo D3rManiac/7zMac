@@ -14,6 +14,12 @@ ARCHS="$(lipo -archs "$APP/Contents/MacOS/SevenZipMac" | tr ' ' '-')"
 NAME="7zMac-$VERSION-$ARCHS"
 
 echo "==> Signing with Developer ID (hardened runtime)"
+# Sparkle: nested code first (inside-out), then the framework, then 7zz and the app.
+SPK="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
+for item in "$SPK/XPCServices/Installer.xpc" "$SPK/XPCServices/Downloader.xpc" "$SPK/Autoupdate" "$SPK/Updater.app"; do
+    [[ -e "$item" ]] && codesign --force --options runtime --timestamp --sign "$DEVID" "$item"
+done
+codesign --force --options runtime --timestamp --sign "$DEVID" "$APP/Contents/Frameworks/Sparkle.framework"
 codesign --force --options runtime --timestamp --sign "$DEVID" "$APP/Contents/MacOS/7zz"
 codesign --force --options runtime --timestamp --sign "$DEVID" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
@@ -35,6 +41,16 @@ codesign --force --timestamp --sign "$DEVID" "dist/$NAME.dmg"
 xcrun notarytool submit "dist/$NAME.dmg" --keychain-profile "$PROFILE" --wait
 xcrun stapler staple "dist/$NAME.dmg"
 (cd build && ditto -c -k --keepParent 7zMac.app "../dist/$NAME.zip")
+
+echo "==> Updating appcast.xml (needs the Sparkle private key in the keychain)"
+GEN=".build/artifacts/sparkle/Sparkle/bin/generate_appcast"
+WORK="$(mktemp -d)"
+cp "dist/$NAME.zip" "$WORK/"
+[[ -f appcast.xml ]] && cp appcast.xml "$WORK/"
+"$GEN" --download-url-prefix "https://github.com/D3rManiac/7zMac/releases/download/v$VERSION/" "$WORK"
+cp "$WORK/appcast.xml" appcast.xml
+rm -r "${WORK:?}"
+echo "    Commit appcast.xml to main AFTER the GitHub release has been published."
 
 spctl -a -t exec -vv "$APP"
 (cd dist && shasum -a 256 "$NAME.dmg" "$NAME.zip" | tee "$NAME.sha256")

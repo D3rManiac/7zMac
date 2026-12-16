@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.1 – 2026-12-16
+
+- Automatic updates with Sparkle: checks once a day (switch in Settings ▸ General) and via
+  "Check for Updates…" in the 7zMac menu. Updates are verified with an EdDSA signature.
 - Release downloads are now signed with a Developer ID and notarized by Apple (`scripts/release-signed.sh`);
   no more "Open Anyway" workaround on first start
 - Extracted files get their original creation date when the archive stores one

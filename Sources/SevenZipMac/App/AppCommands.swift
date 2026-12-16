@@ -7,10 +7,13 @@ struct AppCommands: Commands {
     @FocusedObject private var model: BrowserModel?
     @Environment(\.openWindow) private var openWindow
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var updater = Updater.shared
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button(L("About 7zMac")) { AboutPanel.show() }
+            Button(L("Check for Updates…")) { updater.checkForUpdates() }
+                .disabled(!updater.canCheck)
         }
 
         CommandGroup(replacing: .newItem) {
