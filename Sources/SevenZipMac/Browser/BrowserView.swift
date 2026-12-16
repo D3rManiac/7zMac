@@ -287,6 +287,8 @@ private struct FileList: View {
         .id("fs")
     }
 
+    @State private var archiveDrag = ArchiveDragSource()
+
     private var archiveTable: some View {
         Table(of: BrowserItem.self, selection: $model.selection, sortOrder: $model.sortOrder,
               columnCustomization: $archiveColumns) {
@@ -355,7 +357,11 @@ private struct FileList: View {
         } rows: {
             ForEach(model.items) { item in
                 TableRow(item)
-                    .draggable(dragItem(for: item))
+                    .itemProvider {
+                        // The table wants to start a drag: do it with file promises instead.
+                        if let row = model.items.firstIndex(where: { $0.id == item.id }) { _ = archiveDrag.beginDrag(row: row) }
+                        return nil
+                    }
             }
         }
         .contextMenu(forSelectionType: BrowserItem.ID.self) { ids in
@@ -364,16 +370,10 @@ private struct FileList: View {
             if let id = ids.first, let item = model.items.first(where: { $0.id == id }) { model.open(item) }
         }
         .onKeyPress(.delete) { model.goUp(); return .handled }
+        .background(ArchiveDragInstaller(model: model, source: archiveDrag))
         .id("archive")
     }
 
-    /// Drag out of an archive: see `ArchiveDragItem`.
-    private func dragItem(for item: BrowserItem) -> ArchiveDragItem {
-        let session = model.currentSession
-        return ArchiveDragItem(executable: SevenZip.executable ?? URL(fileURLWithPath: "/usr/bin/false"),
-                               archive: session?.fileURL ?? URL(fileURLWithPath: "/dev/null"),
-                               password: session?.password, path: item.id, name: item.name, isFolder: item.isFolder)
-    }
 
     private func loadURLs(_ providers: [NSItemProvider], completion: @escaping ([URL]) -> Void) {
         var urls: [URL] = []
@@ -529,4 +529,29 @@ struct WindowAccessor: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: HookView, context: Context) {}
+}
+
+/// Connects the `ArchiveDragSource` with the window and the items of the archive table.
+struct ArchiveDragInstaller: NSViewRepresentable {
+    let model: BrowserModel
+    let source: ArchiveDragSource
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        source.itemsForRows = { [weak model] rows in
+            guard let model, let session = model.currentSession, let exe = SevenZip.executable else { return [] }
+            return rows.compactMap { row in
+                guard model.items.indices.contains(row) else { return nil }
+                let item = model.items[row]
+                return ArchiveDragItem(executable: exe, archive: session.fileURL, password: session.password,
+                                       path: item.id, name: item.name, isFolder: item.isFolder)
+            }
+        }
+        DispatchQueue.main.async { [source] in source.window = view.window }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        if source.window == nil { source.window = nsView.window }
+    }
 }
