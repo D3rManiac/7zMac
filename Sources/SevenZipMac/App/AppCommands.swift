@@ -21,6 +21,17 @@ struct AppCommands: Commands {
                 .keyboardShortcut("n")
             Button(L("Open Archive…")) { openArchivePanel() }
                 .keyboardShortcut("o")
+            Menu(L("Open Recent")) {
+                ForEach(settings.recentArchives.filter { FileManager.default.fileExists(atPath: $0) }, id: \.self) { path in
+                    Button((path as NSString).lastPathComponent) { OpenRouter.shared.open([URL(fileURLWithPath: path)]) }
+                }
+                Divider()
+                Button(L("Clear Menu")) {
+                    settings.recentArchives = []
+                    NSDocumentController.shared.clearRecentDocuments(nil)
+                }
+            }
+            .disabled(settings.recentArchives.isEmpty)
         }
 
         CommandGroup(after: .newItem) {

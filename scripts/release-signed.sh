@@ -47,10 +47,18 @@ GEN=".build/artifacts/sparkle/Sparkle/bin/generate_appcast"
 WORK="$(mktemp -d)"
 cp "dist/$NAME.zip" "$WORK/"
 [[ -f appcast.xml ]] && cp appcast.xml "$WORK/"
-"$GEN" --download-url-prefix "https://github.com/D3rManiac/7zMac/releases/download/v$VERSION/" "$WORK"
+# Release notes shown in the update window: this version's section of CHANGELOG.md.
+python3 scripts/release-notes.py "$VERSION" > "$WORK/$NAME.html"
+"$GEN" --link "https://github.com/D3rManiac/7zMac" --download-url-prefix "https://github.com/D3rManiac/7zMac/releases/download/v$VERSION/" "$WORK"
 cp "$WORK/appcast.xml" appcast.xml
 rm -r "${WORK:?}"
-echo "    Commit appcast.xml to main AFTER the GitHub release has been published."
+echo "    Commit appcast.xml and Casks/7zmac.rb to main AFTER the GitHub release has been published."
+
+echo "==> Updating Casks/7zmac.rb"
+DMG_SHA="$(shasum -a 256 "dist/$NAME.dmg" | cut -d' ' -f1)"
+sed -i '' -e "s/^  version \".*\"/  version \"$VERSION\"/" -e "s/^  sha256 \".*\"/  sha256 \"$DMG_SHA\"/" Casks/7zmac.rb
+python3 scripts/release-notes.py "$VERSION" --markdown > "dist/$NAME-notes.md"
+echo "    GitHub release notes: dist/$NAME-notes.md"
 
 spctl -a -t exec -vv "$APP"
 (cd dist && shasum -a 256 "$NAME.dmg" "$NAME.zip" | tee "$NAME.sha256")

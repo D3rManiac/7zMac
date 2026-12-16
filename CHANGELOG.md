@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 1.0.2 – 2026-12-16
+
+- Drag files and folders out of an open archive straight into Finder (they are extracted on drop)
+- File ▸ Open Recent lists the last opened archives
+- Presets in the "Add to Archive" dialog: four built-in ones and your own (passwords are never saved)
+- Settings ▸ General ▸ "Use 7zMac for archives" makes 7zMac the default app for archive files
+- The update window shows what is new (taken from this changelog)
+- "Info" on a large folder no longer freezes the app: the window opens at once and fills in size
+  and file counts when they are known
+- Homebrew: `brew tap D3rManiac/7zmac https://github.com/D3rManiac/7zMac`, then `brew install --cask 7zmac`
+
 ## 1.0.1 – 2026-12-16
 
 - Automatic updates with Sparkle: checks once a day (switch in Settings ▸ General) and via

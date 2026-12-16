@@ -126,7 +126,7 @@ final class BrowserModel: ObservableObject {
         location = start ?? .fileSystem(FileManager.default.homeDirectoryForCurrentUser)
         isPristine = start == nil
         if case let .archive(session, _) = location {
-            NSDocumentController.shared.noteNewRecentDocumentURL(session.fileURL)
+            AppSettings.shared.noteRecent(session.fileURL)
         }
         observers.append(NotificationCenter.default.addObserver(forName: .archiveDidChange, object: nil, queue: .main) { [weak self] note in
             guard let url = note.object as? URL else { return }
@@ -391,7 +391,7 @@ final class BrowserModel: ObservableObject {
             let session = ArchiveSession(fileURL: url, displayPath: url.path, parent: nil, listed: listed, temporaryFolder: nil)
             let target = session.tree.node(at: folder) != nil ? folder : ""
             navigate(to: .archive(session, folder: target))
-            NSDocumentController.shared.noteNewRecentDocumentURL(url)
+            AppSettings.shared.noteRecent(url)
         case let .failure(err):
             if case let .notAnArchive(msg) = err {
                 if explicit {

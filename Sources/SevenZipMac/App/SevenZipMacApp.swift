@@ -152,7 +152,7 @@ final class OpenRouter {
         NSApp.activate(ignoringOtherApps: true)
         switch await Ops.list(url, displayName: url.lastPathComponent, password: nil) {
         case let .success(listed):
-            NSDocumentController.shared.noteNewRecentDocumentURL(url)
+            AppSettings.shared.noteRecent(url)
             let session = ArchiveSession(fileURL: url, displayPath: url.path, parent: nil, listed: listed, temporaryFolder: nil)
             return .archive(session, folder: "")
         case let .failure(error):

@@ -49,6 +49,8 @@ struct AddToArchiveView: View {
     @State private var solid = ""
     @State private var threads = 0
     @State private var volumes = ""
+    /// Set while a preset changes the format, so `formatChanged` does not reset the preset's method etc.
+    @State private var presetFormat: ArchiveFormat?
     @ObservedObject private var settings = AppSettings.shared
 
     init(sources: [URL], options: CompressionOptions, finish: @escaping (CompressionOptions?) -> Void) {
@@ -100,6 +102,28 @@ struct AddToArchiveView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(L("Preset:"))
+                Menu(L("Choose…")) {
+                    ForEach(CompressionPreset.builtIn) { p in Button(L(p.name)) { apply(p) } }
+                    if !settings.presets.isEmpty {
+                        Divider()
+                        ForEach(settings.presets) { p in Button(p.name) { apply(p) } }
+                    }
+                    Divider()
+                    Button(L("Save Current Settings as Preset…")) { savePreset() }
+                    if !settings.presets.isEmpty {
+                        Menu(L("Delete Preset")) {
+                            ForEach(settings.presets) { p in
+                                Button(p.name) { settings.presets.removeAll { $0.name == p.name } }
+                            }
+                        }
+                    }
+                }
+                .fixedSize()
+                Spacer()
+            }
+
             // Archive name
             VStack(alignment: .leading, spacing: 4) {
                 Text(L("Archive:"))
@@ -133,7 +157,10 @@ struct AddToArchiveView: View {
             }
         }
         .padding(20)
-        .onChange(of: options.format) { _, newFormat in formatChanged(newFormat) }
+        .onChange(of: options.format) { _, newFormat in
+            if presetFormat == newFormat { presetFormat = nil; return }
+            formatChanged(newFormat)
+        }
     }
 
     private var leftColumn: some View {
@@ -278,6 +305,59 @@ struct AddToArchiveView: View {
 
     private func levelName(_ level: CompressionLevel) -> String {
         "\(level.rawValue) - " + L(level.englishName)
+    }
+
+    private func apply(_ p: CompressionPreset) {
+        guard let format = ArchiveFormat(rawValue: p.format), availableFormats.contains(format) else {
+            showError(L("Add to Archive"), L("This preset can not be used for the selected files."))
+            return
+        }
+        if options.format != format {
+            presetFormat = format
+            options.format = format
+            archivePath = swappedExtension(of: archivePath, to: format)
+        }
+        options.level = CompressionLevel(rawValue: p.level) ?? .normal
+        options.method = p.method.flatMap { CompressionMethod(rawValue: $0) }
+        dictionary = p.dictionarySize ?? ""
+        wordSize = p.wordSize ?? 0
+        solid = p.solidBlockSize ?? ""
+        threads = p.threads ?? 0
+        options.encryptFileNames = p.encryptFileNames
+        options.excludeMacMetadata = p.excludeMacMetadata
+        options.extraParameters = p.extraParameters
+    }
+
+    private func savePreset() {
+        let alert = NSAlert()
+        alert.messageText = L("Save Current Settings as Preset…")
+        alert.informativeText = L("Name of the preset (passwords are never saved):")
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        alert.accessoryView = field
+        alert.addButton(withTitle: L("Save"))
+        alert.addButton(withTitle: L("Cancel"))
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let name = field.stringValue.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        let preset = CompressionPreset(
+            name: name, format: options.format.rawValue, level: options.level.rawValue,
+            method: options.method?.rawValue, dictionarySize: dictionary.isEmpty ? nil : dictionary,
+            wordSize: wordSize == 0 ? nil : wordSize, solidBlockSize: solid.isEmpty ? nil : solid,
+            threads: threads == 0 ? nil : threads, encryptFileNames: options.encryptFileNames,
+            excludeMacMetadata: options.excludeMacMetadata, extraParameters: options.extraParameters)
+        settings.presets.removeAll { $0.name == name }
+        settings.presets.append(preset)
+    }
+
+    private func swappedExtension(of archivePath: String, to format: ArchiveFormat) -> String {
+        var path = archivePath
+        for f in ArchiveFormat.allCases.sorted(by: { $0.fileExtension.count > $1.fileExtension.count })
+        where path.lowercased().hasSuffix("." + f.fileExtension) {
+            path = String(path.dropLast(f.fileExtension.count + 1))
+            break
+        }
+        return path + "." + format.fileExtension
     }
 
     private func formatChanged(_ format: ArchiveFormat) {

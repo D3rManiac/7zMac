@@ -68,6 +68,15 @@
 
 Fertig! 7-Zip selbst ist bereits in der App enthalten, du musst nichts weiter installieren.
 
+**Mit Homebrew** (Apple Silicon):
+
+```bash
+brew tap D3rManiac/7zmac https://github.com/D3rManiac/7zMac
+brew install --cask 7zmac
+```
+
+7zMac hält sich selbst aktuell (*7zMac → Nach Updates suchen…*).
+
 ## Erster Start
 
 Seit 1.0.0 sind die Downloads auf der [Releases-Seite](../../releases) mit einer Apple-Developer-ID
@@ -157,7 +166,7 @@ Nein. RAR ist ein geschütztes Format – 7-Zip (und damit 7zMac) kann RAR nur *
 7-Zip kann nur 7z-, zip-, tar- und wim-Archive bearbeiten. Andere Formate sind schreibgeschützt (Schloss-Symbol).
 
 **Sendet 7zMac Daten ins Internet?**
-Nein. 7zMac hat keinerlei Netzwerkfunktionen, keine Statistik und keine automatischen Updates.
+Nur die Update-Prüfung. Einmal am Tag lädt 7zMac eine kleine Datei (`appcast.xml`) von GitHub, um zu sehen, ob es eine neue Version gibt (über Sparkle; GitHub sieht dabei deine IP-Adresse wie bei jedem Download). Über dich oder deine Dateien wird nichts gesendet, es gibt keine Statistik. Du kannst die Prüfung unter *Einstellungen → Allgemein → Automatisch nach Updates suchen* abschalten.
 
 **Etwas funktioniert nicht.**
 Bitte ein [Issue](../../issues) anlegen: Was hast du gemacht, was hast du erwartet, was ist passiert?

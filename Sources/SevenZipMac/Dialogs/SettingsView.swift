@@ -16,7 +16,7 @@ struct SettingsView: View {
             sevenZip.tabItem { Label("7-Zip", systemImage: "terminal") }
             finder.tabItem { Label("Finder", systemImage: "folder") }
         }
-        .frame(width: 560, height: 420)
+        .frame(width: 560, height: 500)
     }
 
     private var general: some View {
@@ -25,6 +25,11 @@ struct SettingsView: View {
             Toggle(L("Double-click opens archives inside 7zMac"), isOn: $settings.openArchivesInside)
             Toggle(L("Ask before moving files to the Trash"), isOn: $settings.confirmDelete)
             Toggle(L("Show toolbar labels"), isOn: $settings.showToolbarLabels)
+            Section(L("Default app")) {
+                Text(L("Open .7z, .zip, .rar, .tar and other archives with 7zMac when you double-click them in Finder. macOS asks you to confirm."))
+                    .font(.callout).foregroundStyle(.secondary)
+                Button(L("Use 7zMac for archives")) { DefaultApp.setForArchives() }
+            }
             Section(L("Updates")) {
                 Toggle(L("Check for updates automatically"), isOn: Binding(
                     get: { updater.automaticChecks }, set: { updater.automaticChecks = $0 }))

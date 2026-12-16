@@ -51,6 +51,7 @@
 "CPU threads:" = "CPU-Threads:";
 "CRC" = "CRC";
 "CRC SHA" = "CRC SHA";
+"Calculating…" = "Wird berechnet…";
 "Can not create folder" = "Ordner kann nicht erstellt werden";
 "Can not open file \"%@\" as archive" = "Die Datei „%@“ kann nicht als Archiv geöffnet werden";
 "Can not open the file as archive" = "Die Datei kann nicht als Archiv geöffnet werden";
@@ -61,12 +62,14 @@
 "Choose" = "Auswählen";
 "Choose…" = "Auswählen …";
 "Clear Favorites" = "Favoriten leeren";
+"Clear Menu" = "Menü löschen";
 "Close" = "Schließen";
 "Combine" = "Zusammenfügen";
 "Combine %d parts into \"%@\"?" = "%d Teile zu „%@“ zusammenfügen?";
 "Combine Files" = "Dateien zusammenfügen";
 "Combine Files…" = "Dateien zusammenfügen …";
 "Comment" = "Kommentar";
+"Compatible (zip)" = "Kompatibel (zip)";
 "Compress to .7z" = "Als .7z komprimieren";
 "Compress to .tar.gz" = "Als .tar.gz komprimieren";
 "Compress to .zip" = "Als .zip komprimieren";
@@ -91,9 +94,11 @@
 "Created" = "Erstellt";
 "Custom 7zz path (optional)" = "Eigener 7zz-Pfad (optional)";
 "Default" = "Standard";
+"Default app" = "Standardprogramm";
 "Default compression level" = "Standard-Kompressionsstärke";
 "Default format" = "Standardformat";
 "Delete" = "Löschen";
+"Delete Preset" = "Voreinstellung löschen";
 "Delete files after compression" = "Dateien nach dem Komprimieren löschen";
 "Delete selected items" = "Ausgewählte Elemente löschen";
 "Deleting" = "Löschen";
@@ -126,6 +131,7 @@
 "Extracting" = "Entpacken";
 "Extract…" = "Entpacken …";
 "Fast" = "Schnell";
+"Fast (7z)" = "Schnell (7z)";
 "Fastest" = "Schnellste";
 "Favorites" = "Favoriten";
 "File name:" = "Dateiname:";
@@ -159,6 +165,7 @@
 "Move to Trash" = "In den Papierkorb legen";
 "Move to another folder" = "In einen anderen Ordner verschieben";
 "Name" = "Name";
+"Name of the preset (passwords are never saved):" = "Name der Voreinstellung (Passwörter werden nie gespeichert):";
 "New File.txt" = "Neue Datei.txt";
 "New Folder" = "Neuer Ordner";
 "New Window" = "Neues Fenster";
@@ -171,10 +178,12 @@
 "OK" = "OK";
 "Only needed for encrypted archives. You will be asked if necessary." = "Nur für verschlüsselte Archive nötig. Bei Bedarf wirst du gefragt.";
 "Open" = "Öffnen";
+"Open .7z, .zip, .rar, .tar and other archives with 7zMac when you double-click them in Finder. macOS asks you to confirm." = "Öffnet .7z-, .zip-, .rar-, .tar- und andere Archive per Doppelklick im Finder mit 7zMac. macOS bittet dich um Bestätigung.";
 "Open Archive…" = "Archiv öffnen …";
 "Open Inside" = "Im Archiv öffnen";
 "Open Keyboard Settings" = "Tastatur-Einstellungen öffnen";
 "Open Outside" = "Extern öffnen";
+"Open Recent" = "Zuletzt geöffnet";
 "Open archive" = "Archiv öffnen";
 "Open destination folder after extracting" = "Zielordner nach dem Entpacken öffnen";
 "Open destination folder afterwards" = "Zielordner danach öffnen";
@@ -189,6 +198,8 @@
 "Path" = "Pfad";
 "Path mode:" = "Pfadangaben:";
 "Pause" = "Pause";
+"Preset:" = "Voreinstellung:";
+"Private (7z, encrypted names)" = "Privat (7z, verschlüsselte Namen)";
 "Processed:" = "Verarbeitet:";
 "Properties" = "Eigenschaften";
 "Ratio" = "Verhältnis";
@@ -204,6 +215,8 @@
 "Replace" = "Ersetzen";
 "Right-click files in Finder and choose Quick Actions or Services to use \"7zMac: Extract Here\", \"7zMac: Add to Archive…\" and more." = "Klicke Dateien im Finder mit der rechten Maustaste an und wähle „Schnellaktionen“ oder „Dienste“, um „7zMac: Hier entpacken“, „7zMac: Zu Archiv hinzufügen …“ und mehr zu verwenden.";
 "Running…" = "Läuft …";
+"Save" = "Sichern";
+"Save Current Settings as Preset…" = "Aktuelle Einstellungen als Voreinstellung sichern…";
 "Select" = "Auswählen";
 "Select one or more archives first." = "Bitte zuerst ein oder mehrere Archive auswählen.";
 "Select one or more files or folders first." = "Bitte zuerst eine oder mehrere Dateien oder Ordner auswählen.";
@@ -220,6 +233,7 @@
 "Size" = "Größe";
 "Skip" = "Überspringen";
 "Skip existing files" = "Vorhandene Dateien überspringen";
+"Smallest (7z, Ultra)" = "Kleinste Datei (7z, Ultra)";
 "Solid" = "Solid";
 "Solid Block size:" = "Größe solider Blöcke:";
 "Speed:" = "Geschwindigkeit:";
@@ -245,6 +259,7 @@
 "There are no errors" = "Es wurden keine Fehler gefunden";
 "This archive is read-only" = "Dieses Archiv ist schreibgeschützt";
 "This folder is empty." = "Dieser Ordner ist leer.";
+"This preset can not be used for the selected files." = "Diese Voreinstellung kann für die gewählten Dateien nicht verwendet werden.";
 "Tools" = "Extras";
 "Total rating:" = "Gesamtwertung:";
 "Total size:" = "Gesamtgröße:";
@@ -254,6 +269,7 @@
 "Update and add files" = "Aktualisieren und hinzufügen";
 "Update mode:" = "Aktualisierungsmodus:";
 "Updates" = "Updates";
+"Use 7zMac for archives" = "7zMac für Archive verwenden";
 "Uses:" = "Verwendet:";
 "Volumes" = "Volumes";
 "When files already exist" = "Wenn Dateien bereits existieren";
